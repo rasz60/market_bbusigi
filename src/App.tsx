@@ -7,6 +7,7 @@ import { itemStat, type ItemStat } from './lib/compute';
 import { isReached, resetRisen } from './lib/targets';
 import { useUserItems } from './lib/useUserItems';
 import { MIN_TRANSITION_MS, PageLoader, useNavigate } from './components/CartLoader';
+import { PrefsEditor } from './components/PrefsEditor';
 import { usePush } from './lib/usePush';
 import { FAVORITE_LIMIT_MSG, useToast } from './components/UserItems';
 import { latestPrice, loadPriceData, regionsWithoutData, sanitizePrefs } from './lib/data';
@@ -35,6 +36,8 @@ export default function App() {
   const [tab, setTab] = useState<Tab>('home');
   const [detail, setDetail] = useState<ItemStat | null>(null);
   const navigate = useNavigate();
+  const [editingPrefs, setEditingPrefs] = useState(false);
+  const closePrefsEditor = useCallback(() => setEditingPrefs(false), []);
   // 첫 화면도 로딩 화면을 최소 0.5초 보여줘요.
   const [bootMinPassed, setBootMinPassed] = useState(false);
   useEffect(() => {
@@ -165,7 +168,7 @@ export default function App() {
     <HomeCompareContext.Provider value={homeCompare}>
     <div className="app">
       <DataStatusBanner data={data} />
-      <AppHeader prefs={prefs} onRegionClick={() => goTab('settings')} onSettingsClick={() => goTab('settings')} />
+      <AppHeader prefs={prefs} onRegionClick={() => setEditingPrefs(true)} onSettingsClick={() => goTab('settings')} />
       <main>
         {tab === 'home' && (
           <Home
@@ -195,10 +198,23 @@ export default function App() {
             onRemoveFavorite={(id) => user.toggleFavorite(id)}
             onRemoveTarget={user.removeTarget}
             push={push}
+            onEditPrefs={() => setEditingPrefs(true)}
           />
         )}
       </main>
       <BottomNav tab={tab} onChange={(t) => t !== tab && goTab(t)} />
+      {editingPrefs && (
+        <PrefsEditor
+          prefs={prefs}
+          noData={noData}
+          onClose={closePrefsEditor}
+          onSave={(p) => {
+            setEditingPrefs(false);
+            navigate(() => savePrefs(p));
+            show('관심 설정을 저장했어요');
+          }}
+        />
+      )}
       {toast}
     </div>
     </HomeCompareContext.Provider>

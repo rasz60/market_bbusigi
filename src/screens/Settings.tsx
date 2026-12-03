@@ -5,11 +5,10 @@ import { MyItemsCard } from '../components/UserItems';
 import { HomeLocator, Switch } from '../components/HomeFields';
 import type { ItemStat } from '../lib/compute';
 import type { PriceTarget } from '../lib/targets';
-import { CategoryPicker, ModePicker, RegionPicker } from '../components/PrefsFields';
 import { categoryOf, regionName } from '../lib/data';
 import type { PriceData, Prefs } from '../lib/types';
 
-export function Settings({ data, prefs, onChange, noData, favoriteStats, targetRows, onOpenItem, onRemoveFavorite, onRemoveTarget, push }: {
+export function Settings({ data, prefs, onChange, noData, favoriteStats, targetRows, onOpenItem, onRemoveFavorite, onRemoveTarget, push, onEditPrefs }: {
   data: PriceData;
   prefs: Prefs;
   onChange: (p: Prefs) => void;
@@ -20,6 +19,7 @@ export function Settings({ data, prefs, onChange, noData, favoriteStats, targetR
   onRemoveFavorite: (id: string) => void;
   onRemoveTarget: (id: string) => void;
   push: { available: boolean; enabled: boolean; setEnabled: (on: boolean) => Promise<boolean> };
+  onEditPrefs: () => void;
 }) {
   return (
     <div className="screen">
@@ -30,7 +30,8 @@ export function Settings({ data, prefs, onChange, noData, favoriteStats, targetR
         <div><small>관심 품목</small><b>{prefs.categories.map((c) => categoryOf(c)?.name).join('·')}</b></div>
         <div><small>가격 기준</small><b>{MODE_LABEL[prefs.mode]}</b></div>
         <div><small>우리 동네</small><b>{prefs.home ? regionName(prefs.home) : '미설정'}</b></div>
-        <p className="saved-note"><Icon name="check" size={14} stroke={3} /> 바꾸면 바로 저장되고 모든 화면에 반영돼요. 설정은 이 기기에 저장돼요.</p>
+        <button className="btn-primary edit-prefs" onClick={onEditPrefs}>관심 설정 변경</button>
+        <p className="saved-note"><Icon name="check" size={14} stroke={3} /> 설정은 이 기기에 저장되고 모든 화면에 바로 반영돼요.</p>
       </section>
 
       <MyItemsCard
@@ -57,11 +58,6 @@ export function Settings({ data, prefs, onChange, noData, favoriteStats, targetR
       />
 
       <section className="card">
-        <h2 className="card-title">관심 지역</h2>
-        <RegionPicker value={prefs.region} noData={noData} onChange={(region) => onChange({ ...prefs, region })} />
-      </section>
-
-      <section className="card">
         <h2 className="card-title">우리 동네</h2>
         <HomeLocator
           value={prefs.home}
@@ -86,20 +82,6 @@ export function Settings({ data, prefs, onChange, noData, favoriteStats, targetR
             onChange={(compareHome) => onChange({ ...prefs, compareHome })}
           />
         </div>
-      </section>
-
-      <section className="card">
-        <h2 className="card-title">관심 품목</h2>
-        <CategoryPicker
-          value={prefs.categories}
-          onChange={(categories) => categories.length > 0 && onChange({ ...prefs, categories })}
-        />
-        <p className="caption">최소 1개는 선택해야 해요.</p>
-      </section>
-
-      <section className="card">
-        <h2 className="card-title">가격 정보 기준</h2>
-        <ModePicker prefs={prefs} onChange={(mode) => onChange({ ...prefs, mode })} />
       </section>
 
       <section className="card about">
