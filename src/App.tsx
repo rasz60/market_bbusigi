@@ -6,6 +6,7 @@ import { maybeShowInterstitialOnItemOpen, preloadInterstitial } from './lib/ads'
 import { itemStat, type ItemStat } from './lib/compute';
 import { isReached, resetRisen } from './lib/targets';
 import { useUserItems } from './lib/useUserItems';
+import { usePush } from './lib/usePush';
 import { FAVORITE_LIMIT_MSG, useToast } from './components/UserItems';
 import { latestPrice, loadPriceData, regionsWithoutData, sanitizePrefs } from './lib/data';
 import { HomeCompareContext, type HomeCompare } from './components/HomeFields';
@@ -34,6 +35,7 @@ export default function App() {
   const [detail, setDetail] = useState<ItemStat | null>(null);
   const user = useUserItems();
   const { toast, show } = useToast();
+  const push = usePush(user.targets, user.ready);
   const data = load.state === 'ready' ? load.data : null;
 
   // 관심 상품·희망가는 관심 품목군 밖의 품목일 수도 있어서 전체 품목 기준으로 계산해요.
@@ -136,7 +138,11 @@ export default function App() {
           favorite={user.isFavorite(detail.item.id)}
           onToggleFavorite={() => toggleFavorite(detail.item.id)}
           target={user.targetOf(detail.item.id)}
-          onSaveTarget={(price, region) => user.setTarget(detail.item.id, price, region)}
+          onSaveTarget={(price, region) => {
+            const ok = user.setTarget(detail.item.id, price, region);
+            if (ok) push.askOnFirstTarget().then((agreed) => agreed && show('희망가에 도달하면 토스 알림으로도 알려드릴게요'));
+            return ok;
+          }}
           onRemoveTarget={() => user.removeTarget(detail.item.id)}
           onClose={() => setDetail(null)}
         />
@@ -179,6 +185,7 @@ export default function App() {
             onOpenItem={openItem}
             onRemoveFavorite={(id) => user.toggleFavorite(id)}
             onRemoveTarget={user.removeTarget}
+            push={push}
           />
         )}
       </main>

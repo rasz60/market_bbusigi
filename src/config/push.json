@@ -1,0 +1,6 @@
+{
+  "_comment": "희망가 토스 알림 설정. supabaseAnonKey는 앱에 들어가는 공개 키예요(DB는 함수만 호출 가능). service_role 키는 절대 여기에 넣지 마세요. templateCode는 앱인토스 콘솔 > 미니앱 > 스마트 발송에서 만든 기능성 메시지 템플릿 코드예요. 비어 있으면 토스 알림 기능이 꺼지고 앱 안 알림만 동작해요.",
+  "supabaseUrl": "https://xgrjnqarhksrflsurnyt.supabase.co",
+  "supabaseAnonKey": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhncmpucWFyaGtzcmZsc3Vybnl0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyNzQzODYsImV4cCI6MjExMTg1MDM4Nn0.98p7o7l14xkz5J1hn1zHU5KMVONlb48XWi8wimyjQXE",
+  "templateCode": ""
+}

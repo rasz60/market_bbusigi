@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import type { ItemStat } from '../lib/compute';
 import { REGIONS, categoryOf, latestPrice, regionFullName, regionName } from '../lib/data';
 import { won } from '../lib/format';
@@ -148,12 +148,13 @@ export function TargetEditor({ data, stat, target, defaultRegion, onSave, onRemo
 }
 
 /* ---------------- 설정: 내 관심 상품 · 희망가 목록 ---------------- */
-export function MyItemsCard({ favoriteStats, targetRows, onOpen, onRemoveFavorite, onRemoveTarget }: {
+export function MyItemsCard({ favoriteStats, targetRows, onOpen, onRemoveFavorite, onRemoveTarget, pushRow }: {
   favoriteStats: ItemStat[];
   targetRows: { stat: ItemStat; target: PriceTarget; price: number | null; reached: boolean }[];
   onOpen: (s: ItemStat) => void;
   onRemoveFavorite: (id: string) => void;
   onRemoveTarget: (id: string) => void;
+  pushRow?: ReactNode;
 }) {
   return (
     <>
@@ -185,6 +186,7 @@ export function MyItemsCard({ favoriteStats, targetRows, onOpen, onRemoveFavorit
             <button className="icon-btn" onClick={() => onRemoveTarget(stat.item.id)} aria-label="희망가 삭제"><Icon name="close" size={16} /></button>
           </div>
         ))}
+        {pushRow}
       </section>
     </>
   );

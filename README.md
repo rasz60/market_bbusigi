@@ -98,4 +98,25 @@ npm run deploy      # ait deploy (콘솔 토큰 필요: npx ait token add)
 - 품목 상세의 ☆로 관심 상품을 등록해요 (기기당 10개). 홈 「내 관심 상품」, 가격 추이 「★ 관심」 필터에 모여요.
 - 품목 상세에서 비교 지역과 희망가를 정하면, 앱을 열었을 때 그 지역의 최근 조사 가격이 희망가 이하인 품목을 홈 상단 카드로 알려줘요.
 - 확인하거나 해당 품목을 열면 알림이 꺼지고, 가격이 희망가 위로 올라갔다가 다시 내려오면 또 알려줘요.
-- 앱을 열지 않아도 오는 푸시 알림(2단계)은 서버와 앱인토스 스마트발송 설정이 필요해서 아직 넣지 않았어요.
+
+## 희망가 토스 알림 (2단계)
+
+```
+미니앱 ─(희망가 + 토스 익명키)→ Supabase 함수(sync_price_targets) → price_targets 테이블
+GitHub Actions(수집 직후): 희망가 조회 → 지역별 최근 가격 비교 → 토스 send-message(mTLS, x-anon-key) → alerted 표시
+```
+
+- 토스 알림에 동의한 사용자만 서버에 저장해요. 설정의 「토스 알림으로 받기」를 끄면 서버 데이터도 지워요.
+- 앱의 공개 키(`src/config/push.json`의 `supabaseAnonKey`)로는 테이블을 직접 읽거나 쓸 수 없고, `supabase/schema.sql`의 두 함수만 호출할 수 있어요.
+- 한 사람에게는 수집 1회당 최대 1건만 보내요. 가장 많이 내려간 품목을 대표로 하고, 나머지는 개수로 알려요. 발송에 실패하면 다음 수집 때 다시 시도해요.
+- 예시 데이터이거나 수집이 실패한 회차에는 보내지 않아요.
+
+### 켜는 순서
+1. Supabase SQL Editor에서 `supabase/schema.sql` 전체를 실행
+2. GitHub 시크릿 `SUPABASE_SERVICE_ROLE_KEY` 등록 → 이때부터 Actions 로그에 발송 대상 수가 보여요 (아직 발송은 안 함)
+3. 앱인토스 콘솔에 미니앱 등록 → 스마트 발송에서 **기능성** 메시지 템플릿 생성·검수
+   - 메시지에 쓸 수 있는 값: `itemName`, `unit`, `regionName`, `price`, `targetPrice`, `otherCount`
+4. 템플릿 코드를 `src/config/push.json`의 `templateCode`(앱의 알림 동의용)와 시크릿 `TOSS_TEMPLATE_CODE`(발송용)에 넣기
+5. 콘솔에서 mTLS 인증서 발급 → 인증서 파일 내용을 `TOSS_MTLS_CERT`, 키 파일 내용을 `TOSS_MTLS_KEY` 시크릿에 넣기
+
+⚠️ 발송 요청 형식(`templateSetCode`, `context`)은 공개 자료 기준이에요. 앱 등록 후 콘솔/개발자 문서와 대조해서 다르면 `scripts/notify.mjs`의 `sendMessage`만 고치면 돼요.

@@ -9,7 +9,7 @@ import { CategoryPicker, ModePicker, RegionPicker } from '../components/PrefsFie
 import { categoryOf, regionName } from '../lib/data';
 import type { PriceData, Prefs } from '../lib/types';
 
-export function Settings({ data, prefs, onChange, noData, favoriteStats, targetRows, onOpenItem, onRemoveFavorite, onRemoveTarget }: {
+export function Settings({ data, prefs, onChange, noData, favoriteStats, targetRows, onOpenItem, onRemoveFavorite, onRemoveTarget, push }: {
   data: PriceData;
   prefs: Prefs;
   onChange: (p: Prefs) => void;
@@ -19,6 +19,7 @@ export function Settings({ data, prefs, onChange, noData, favoriteStats, targetR
   onOpenItem: (s: ItemStat) => void;
   onRemoveFavorite: (id: string) => void;
   onRemoveTarget: (id: string) => void;
+  push: { available: boolean; enabled: boolean; setEnabled: (on: boolean) => Promise<boolean> };
 }) {
   return (
     <div className="screen">
@@ -38,6 +39,21 @@ export function Settings({ data, prefs, onChange, noData, favoriteStats, targetR
         onOpen={onOpenItem}
         onRemoveFavorite={onRemoveFavorite}
         onRemoveTarget={onRemoveTarget}
+        pushRow={
+          <div className="switch-row">
+            <span>
+              <b>토스 알림으로 받기</b>
+              <small>
+                {push.available
+                  ? push.enabled
+                    ? '희망가에 도달하면 토스 알림으로 알려드려요. 끄면 서버에 저장된 희망가도 지워요.'
+                    : '켜면 앱을 열지 않아도 토스 알림으로 알려드려요.'
+                  : '토스 알림은 준비 중이에요. 지금은 앱을 열면 홈에서 알려드려요.'}
+              </small>
+            </span>
+            <Switch label="토스 알림으로 받기" on={push.enabled} disabled={!push.available} onChange={(on) => { void push.setEnabled(on); }} />
+          </div>
+        }
       />
 
       <section className="card">
