@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  AppHeader, BottomNav, DataStatusBanner, ErrorNotice, LoadingSkeleton, UnavailableNotice, type Tab,
+  AppHeader, BottomNav, DataStatusBanner, ErrorNotice, UnavailableNotice, type Tab,
 } from './components/Common';
 import { maybeShowInterstitialOnItemOpen, preloadInterstitial } from './lib/ads';
 import { itemStat, type ItemStat } from './lib/compute';
 import { isReached, resetRisen } from './lib/targets';
 import { useUserItems } from './lib/useUserItems';
+import { MIN_TRANSITION_MS, PageLoader, useNavigate } from './components/CartLoader';
 import { usePush } from './lib/usePush';
 import { FAVORITE_LIMIT_MSG, useToast } from './components/UserItems';
 import { latestPrice, loadPriceData, regionsWithoutData, sanitizePrefs } from './lib/data';
@@ -33,6 +34,14 @@ export default function App() {
   const [prefs, setPrefs] = useState<Prefs | null | undefined>(undefined); // undefined = 저장소 확인 중
   const [tab, setTab] = useState<Tab>('home');
   const [detail, setDetail] = useState<ItemStat | null>(null);
+  const navigate = useNavigate();
+  // 첫 화면도 로딩 화면을 최소 0.5초 보여줘요.
+  const [bootMinPassed, setBootMinPassed] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setBootMinPassed(true), MIN_TRANSITION_MS);
+    return () => clearTimeout(t);
+  }, []);
+  const goTab = (t: Tab) => navigate(() => { setDetail(null); setTab(t); });
   const user = useUserItems();
   const { toast, show } = useToast();
   const push = usePush(user.targets, user.ready);
@@ -113,17 +122,17 @@ export default function App() {
   };
 
   const openItem = (s: ItemStat) => {
-    setDetail(s);
+    navigate(() => setDetail(s));
     if (targetHits.some((h) => h.stat.item.id === s.item.id)) user.ackTargets([s.item.id]);
     maybeShowInterstitialOnItemOpen();
   };
 
-  if (prefs === undefined) return <LoadingSkeleton />;
-  if (prefs === null) return <Onboarding onDone={savePrefs} noData={noData} />;
-  if (load.state === 'loading') return <LoadingSkeleton />;
+  if (!bootMinPassed || prefs === undefined) return <PageLoader />;
+  if (prefs === null) return <Onboarding onDone={(p) => navigate(() => savePrefs(p))} noData={noData} />;
+  if (load.state === 'loading') return <PageLoader />;
   if (load.state === 'error') return <ErrorNotice onRetry={fetchData} />;
 
-  if (!data) return <LoadingSkeleton />;
+  if (!data) return <PageLoader />;
   if (data.unavailable || data.dates.length === 0 || data.items.length === 0) return <UnavailableNotice onRetry={fetchData} />;
 
   if (detail) {
@@ -144,7 +153,7 @@ export default function App() {
             return ok;
           }}
           onRemoveTarget={() => user.removeTarget(detail.item.id)}
-          onClose={() => setDetail(null)}
+          onClose={() => navigate(() => setDetail(null))}
         />
         {toast}
       </div>
@@ -156,14 +165,14 @@ export default function App() {
     <HomeCompareContext.Provider value={homeCompare}>
     <div className="app">
       <DataStatusBanner data={data} />
-      <AppHeader prefs={prefs} onRegionClick={() => setTab('settings')} onSettingsClick={() => setTab('settings')} />
+      <AppHeader prefs={prefs} onRegionClick={() => goTab('settings')} onSettingsClick={() => goTab('settings')} />
       <main>
         {tab === 'home' && (
           <Home
             data={data}
             prefs={prefs}
             onOpenItem={openItem}
-            onGo={setTab}
+            onGo={goTab}
             favoriteStats={favoriteStats}
             targetHits={targetHits}
             onAckTargets={() => user.ackTargets(targetHits.map((h) => h.target.itemId))}
@@ -189,7 +198,7 @@ export default function App() {
           />
         )}
       </main>
-      <BottomNav tab={tab} onChange={setTab} />
+      <BottomNav tab={tab} onChange={(t) => t !== tab && goTab(t)} />
       {toast}
     </div>
     </HomeCompareContext.Provider>

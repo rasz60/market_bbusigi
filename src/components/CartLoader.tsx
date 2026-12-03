@@ -1,0 +1,74 @@
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { BRAND } from '../config/brand';
+
+/** 로고의 카트에 물건이 하나씩 떨어져 쌓이는 로딩 이미지 */
+export function CartLoader({ size = 96 }: { size?: number }) {
+  return (
+    <svg className="cart-loader" width={size} height={size} viewBox="0 0 64 64" aria-hidden>
+      <rect width="64" height="64" rx="16" fill="var(--primary)" />
+      <path d="M14 20h6l5 22h20l5-15H23" fill="none" stroke="#fff" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="27" cy="49" r="3.5" fill="#fff" />
+      <circle cx="43" cy="49" r="3.5" fill="#fff" />
+      {/* 쌓이는 물건: 상자 → 사과 → 배추 순서로 떨어져 카트 바닥(y≈39.7) 위에 쌓여요 */}
+      <g className="drop d1"><rect x="25.5" y="30.5" width="10" height="9.2" rx="2" fill="#ffc342" stroke="#e8a91d" strokeWidth=".8" /></g>
+      <g className="drop d2">
+        <circle cx="41.2" cy="35" r="4.7" fill="#ff6b6b" />
+        <path d="M41.2 30.6c.3-1.5 1.3-2.5 2.7-2.8" stroke="#1f9d61" strokeWidth="1.5" fill="none" strokeLinecap="round" />
+      </g>
+      <g className="drop d3">
+        <ellipse cx="31.5" cy="26" rx="5.6" ry="4.4" fill="#5fd38d" stroke="#1f9d61" strokeWidth=".8" />
+        <path d="M31.5 22.4v7" stroke="#1f9d61" strokeWidth="1.2" strokeLinecap="round" />
+      </g>
+    </svg>
+  );
+}
+
+/** 화면 전체를 덮는 로딩 화면 */
+export function PageLoader({ leaving = false }: { leaving?: boolean }) {
+  return (
+    <div className={`page-loader ${leaving ? 'leaving' : ''}`} role="status" aria-live="polite" aria-label="불러오는 중">
+      <CartLoader />
+      <p>{BRAND.appName}</p>
+    </div>
+  );
+}
+
+/** 화면이 바뀔 때 로딩 화면을 보여주는 최소 시간 */
+export const MIN_TRANSITION_MS = 500;
+
+type Navigate = (change: () => void) => void;
+const NavContext = createContext<Navigate>((change) => change());
+/** 화면 전환은 이 함수로 감싸서 하면 최소 0.5초 로딩 화면이 떠요. */
+export const useNavigate = () => useContext(NavContext);
+
+/**
+ * 화면 전환 로딩 관리
+ * - 전환 즉시 로딩 화면으로 덮고, 그 아래에서 다음 화면을 그려요.
+ * - 0.5초가 지나면 짧게 사라져요. 연달아 누르면 마지막 전환부터 다시 0.5초를 세요.
+ */
+export function TransitionProvider({ children }: { children: ReactNode }) {
+  const [phase, setPhase] = useState<'idle' | 'show' | 'leaving'>('idle');
+  const timers = useRef<number[]>([]);
+  const clear = () => {
+    timers.current.forEach((t) => clearTimeout(t));
+    timers.current = [];
+  };
+  useEffect(() => clear, []);
+
+  const navigate = useCallback<Navigate>((change) => {
+    clear();
+    setPhase('show');
+    change();
+    timers.current.push(
+      window.setTimeout(() => setPhase('leaving'), MIN_TRANSITION_MS),
+      window.setTimeout(() => setPhase('idle'), MIN_TRANSITION_MS + 160),
+    );
+  }, []);
+
+  return (
+    <NavContext.Provider value={navigate}>
+      {children}
+      {phase !== 'idle' && <PageLoader leaving={phase === 'leaving'} />}
+    </NavContext.Provider>
+  );
+}

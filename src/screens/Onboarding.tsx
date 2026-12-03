@@ -3,6 +3,7 @@ import { BRAND } from '../config/brand';
 import { Icon, type IconName } from '../components/Icon';
 import { CategoryPicker, ModePicker, RegionPicker } from '../components/PrefsFields';
 import { HomeLocator } from '../components/HomeFields';
+import { useNavigate } from '../components/CartLoader';
 import type { Prefs } from '../lib/types';
 
 const STEPS = [
@@ -20,7 +21,9 @@ const FEATURES: { icon: IconName; label: string }[] = [
 
 /** 첫 실행에만 보여요. 완료하면 설정이 저장되고, 다음부터는 바로 홈으로 들어가요. */
 export function Onboarding({ onDone, noData = new Set() }: { onDone: (p: Prefs) => void; noData?: Set<string> }) {
-  const [step, setStep] = useState(-1); // -1: 시작 화면
+  const [step, setStepRaw] = useState(-1); // -1: 시작 화면
+  const navigate = useNavigate();
+  const setStep = (n: number) => navigate(() => setStepRaw(n));
   const [prefs, setPrefs] = useState<Prefs>({ region: '', categories: ['200', '400', '500'], mode: 'region' });
 
   if (step === -1) {
