@@ -1,6 +1,6 @@
 import { Fragment, useMemo, useState } from 'react';
 import { AdBanner } from '../components/AdBanner';
-import { DataNotice } from '../components/Common';
+import { DataNotice, RegionBadges, regionRowClass } from '../components/Common';
 import { AD_CONFIG } from '../config/ads';
 import { regionRanking } from '../lib/compute';
 import { categoryOf, nearbyRegions, regionName, sidoOf } from '../lib/data';
@@ -51,9 +51,9 @@ export function Region({ data, prefs }: { data: PriceData; prefs: Prefs }) {
         <ol className="rank-list">
           {list.map((r, i) => (
             <Fragment key={r.code}>
-              <li className={r.code === prefs.region ? 'mine' : ''}>
+              <li className={regionRowClass(r.code, prefs)}>
                 <span className="no">{ranking.indexOf(r) + 1}</span>
-                <span className="nm">{fullName(r.code)}{r.code === prefs.region && <em className="badge">관심</em>}</span>
+                <span className="nm">{fullName(r.code)}<RegionBadges code={r.code} prefs={prefs} /></span>
                 <span className="idx">{r.index.toFixed(1)}</span>
                 <span className={`chg ${trendClass(r.change)}`}>{pct(r.change)} {arrow(r.change)}</span>
               </li>

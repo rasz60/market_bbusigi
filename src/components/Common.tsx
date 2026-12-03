@@ -157,3 +157,16 @@ export function BottomNav({ tab, onChange }: { tab: Tab; onChange: (t: Tab) => v
     </nav>
   );
 }
+
+/** 순위 목록에서 관심 지역(강조)·우리 동네(보조) 표시용 */
+export function regionRowClass(code: string, prefs: Prefs) {
+  return [code === prefs.region ? 'mine' : '', code === prefs.home ? 'home' : ''].filter(Boolean).join(' ');
+}
+export function RegionBadges({ code, prefs }: { code: string; prefs: Prefs }) {
+  return (
+    <>
+      {code === prefs.region && <em className="badge">관심</em>}
+      {code === prefs.home && <em className="badge home">우리 동네</em>}
+    </>
+  );
+}

@@ -1,7 +1,7 @@
-import { useMemo } from 'react';
+import { Fragment, useMemo } from 'react';
 import { AdBanner } from '../components/AdBanner';
 import { LineChart } from '../components/Charts';
-import { scopeLabel } from '../components/Common';
+import { RegionBadges, regionRowClass, scopeLabel } from '../components/Common';
 import { Icon } from '../components/Icon';
 import { FavoriteButton, TargetEditor } from '../components/UserItems';
 import { HomeDiffDetail } from '../components/HomeFields';
@@ -38,8 +38,11 @@ export function ItemDetail({ data, prefs, stat, favorite, onToggleFavorite, targ
       .filter((x): x is { code: string; price: number } => x !== null)
       .sort((a, b) => a.price - b.price);
   }, [data, item.id]);
-  const mine = byRegion.find((r) => r.code === prefs.region);
-  const mineIdx = mine ? byRegion.indexOf(mine) : -1;
+  // 상위 5개 + 순위 밖이면 관심 지역·우리 동네도 보여주고, 건너뛴 구간은 ⋯로 표시해요.
+  const shown = [...new Set([
+    ...byRegion.slice(0, 5).map((_, i) => i),
+    ...[prefs.region, prefs.home].map((c) => byRegion.findIndex((r) => r.code === c)).filter((i) => i >= 0),
+  ])].sort((a, b) => a - b);
 
   return (
     <div className="detail">
@@ -88,23 +91,19 @@ export function ItemDetail({ data, prefs, stat, favorite, onToggleFavorite, targ
         <section className="card">
           <h2 className="card-title">지역별 최근 조사 가격</h2>
           <ol className="rank-list">
-            {byRegion.slice(0, 5).map((r, i) => (
-              <li key={r.code} className={r.code === prefs.region ? 'mine' : ''}>
-                <span className="no">{i + 1}</span>
-                <span className="nm">{regionName(r.code)}</span>
-                <span className="idx wide">{won(r.price)}</span>
-              </li>
-            ))}
-            {mine && mineIdx >= 5 && (
-              <>
-                <li className="gap">⋯</li>
-                <li className="mine">
-                  <span className="no">{mineIdx + 1}</span>
-                  <span className="nm">{regionName(mine.code)} (관심 지역)</span>
-                  <span className="idx wide">{won(mine.price)}</span>
-                </li>
-              </>
-            )}
+            {shown.map((idx, k) => {
+              const r = byRegion[idx];
+              return (
+                <Fragment key={r.code}>
+                  {k > 0 && idx - shown[k - 1] > 1 && <li className="gap">⋯</li>}
+                  <li className={regionRowClass(r.code, prefs)}>
+                    <span className="no">{idx + 1}</span>
+                    <span className="nm">{regionName(r.code)}<RegionBadges code={r.code} prefs={prefs} /></span>
+                    <span className="idx wide">{won(r.price)}</span>
+                  </li>
+                </Fragment>
+              );
+            })}
           </ol>
           <p className="caption">각 지역의 가장 최근 조사일 가격이에요. 조사일이 지역마다 다를 수 있어요.</p>
         </section>
