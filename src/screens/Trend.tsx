@@ -12,7 +12,13 @@ import type { PriceData, Prefs } from '../lib/types';
 
 type Sort = 'down' | 'up' | 'name';
 
-export function Trend({ data, prefs, onOpenItem }: { data: PriceData; prefs: Prefs; onOpenItem: (s: ItemStat) => void }) {
+export function Trend({ data, prefs, onOpenItem, favoriteStats, isFavorite }: {
+  data: PriceData;
+  prefs: Prefs;
+  onOpenItem: (s: ItemStat) => void;
+  favoriteStats: ItemStat[];
+  isFavorite: (id: string) => boolean;
+}) {
   const [cat, setCat] = useState('all');
   const [sort, setSort] = useState<Sort>('down');
   const [range, setRange] = useState<'1w' | '1m'>('1m');
@@ -20,7 +26,8 @@ export function Trend({ data, prefs, onOpenItem }: { data: PriceData; prefs: Pre
   const stats = useMemo(() => allStats(data, prefs), [data, prefs]);
   const win = useMemo(() => weekWindows(data.dates), [data]);
 
-  const catCodes = cat === 'all' ? prefs.categories : [cat];
+  const favOnly = cat === 'fav';
+  const catCodes = cat === 'all' || favOnly ? prefs.categories : [cat];
   const fromIdx = range === '1w' ? Math.max(0, (win.thisIdx[0] ?? 0) - 1) : 0;
   const chartSeries: LineSeries[] = catCodes.map((c) => ({
     name: categoryOf(c)?.name ?? c,
@@ -29,8 +36,8 @@ export function Trend({ data, prefs, onOpenItem }: { data: PriceData; prefs: Pre
   }));
 
   const query = q.trim();
-  const list = stats
-    .filter((s) => catCodes.includes(s.item.category))
+  // 관심 상품은 관심 품목군 밖의 품목일 수도 있어서 따로 가져와요.
+  const list = (favOnly ? [...favoriteStats] : stats.filter((s) => catCodes.includes(s.item.category)))
     .filter((s) => !query || s.item.name.includes(query))
     .sort((a, b) =>
       sort === 'name'
@@ -42,7 +49,7 @@ export function Trend({ data, prefs, onOpenItem }: { data: PriceData; prefs: Pre
 
   // 선택한 기준에서 가격 정보가 없는 품목은 목록에서 빼고 따로 알려줘요.
   const withData = new Set(stats.map((s) => s.item.id));
-  const missing = data.items.filter(
+  const missing = favOnly ? [] : data.items.filter(
     (it) => catCodes.includes(it.category) && !withData.has(it.id) && (!query || it.name.includes(query)),
   );
 
@@ -58,6 +65,7 @@ export function Trend({ data, prefs, onOpenItem }: { data: PriceData; prefs: Pre
 
       <div className="chips scroll">
         <button className={`chip ${cat === 'all' ? 'on' : ''}`} onClick={() => setCat('all')}>전체</button>
+        <button className={`chip ${favOnly ? 'on' : ''}`} onClick={() => setCat('fav')}>★ 관심 {favoriteStats.length}</button>
         {prefs.categories.map((c) => (
           <button key={c} className={`chip ${cat === c ? 'on' : ''}`} onClick={() => setCat(c)}>
             {categoryOf(c)?.name}
@@ -87,10 +95,14 @@ export function Trend({ data, prefs, onOpenItem }: { data: PriceData; prefs: Pre
       <section className="card list-card">
         <SectionHead title={`품목 ${list.length}개`} />
         <p className="section-sub">{scopeDescription(prefs)} · 소매가격 · 지난주 대비</p>
-        {list.length === 0 && <div className="empty">{query ? `‘${query}’와 일치하는 품목이 없어요.` : '가격 정보가 있는 품목이 없어요.'}</div>}
+        {list.length === 0 && (
+          <div className="empty">
+            {query ? `‘${query}’와 일치하는 품목이 없어요.` : favOnly ? '아직 관심 상품이 없어요. 품목 상세에서 ☆를 눌러 추가해 보세요.' : '가격 정보가 있는 품목이 없어요.'}
+          </div>
+        )}
         {list.map((s, i) => (
           <Fragment key={s.item.id}>
-            <ItemRow stat={s} mode={prefs.mode} onClick={() => onOpenItem(s)} />
+            <ItemRow stat={s} mode={prefs.mode} favorite={isFavorite(s.item.id)} onClick={() => onOpenItem(s)} />
             {i === AD_CONFIG.listBannerAfter - 1 && list.length > AD_CONFIG.listBannerAfter && (
               <AdBanner adGroupId={AD_CONFIG.banner.trendList} label="목록 중간 배너" />
             )}

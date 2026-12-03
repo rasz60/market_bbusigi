@@ -3,16 +3,23 @@ import { AdBanner } from '../components/AdBanner';
 import { LineChart } from '../components/Charts';
 import { scopeLabel } from '../components/Common';
 import { Icon } from '../components/Icon';
+import { FavoriteButton, TargetEditor } from '../components/UserItems';
 import { AD_CONFIG } from '../config/ads';
+import type { PriceTarget } from '../lib/targets';
 import type { ItemStat } from '../lib/compute';
 import { REGIONS, categoryOf, regionName } from '../lib/data';
 import { arrow, pct, trendClass, won } from '../lib/format';
 import type { PriceData, Prefs } from '../lib/types';
 
-export function ItemDetail({ data, prefs, stat, onClose }: {
+export function ItemDetail({ data, prefs, stat, favorite, onToggleFavorite, target, onSaveTarget, onRemoveTarget, onClose }: {
   data: PriceData;
   prefs: Prefs;
   stat: ItemStat;
+  favorite: boolean;
+  onToggleFavorite: () => void;
+  target: PriceTarget | undefined;
+  onSaveTarget: (price: number) => boolean;
+  onRemoveTarget: () => void;
   onClose: () => void;
 }) {
   const { item } = stat;
@@ -38,7 +45,7 @@ export function ItemDetail({ data, prefs, stat, onClose }: {
       <div className="detail-top">
         <button className="icon-btn" onClick={onClose} aria-label="뒤로"><Icon name="back" size={22} /></button>
         <span>{categoryOf(item.category)?.name}</span>
-        <span />
+        <FavoriteButton on={favorite} onToggle={onToggleFavorite} />
       </div>
       <div className="screen">
         <div className="detail-head">
@@ -71,6 +78,8 @@ export function ItemDetail({ data, prefs, stat, onClose }: {
             <div><small>기간 최고</small><b>{won(max)}</b></div>
           </div>
         </section>
+
+        <TargetEditor stat={stat} target={target} onSave={onSaveTarget} onRemove={onRemoveTarget} />
 
         <AdBanner adGroupId={AD_CONFIG.banner.itemDetail} label="품목 상세 배너" />
 

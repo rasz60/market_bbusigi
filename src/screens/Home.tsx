@@ -3,17 +3,22 @@ import { AdBanner } from '../components/AdBanner';
 import { DataNotice, SectionHead, scopeDescription, scopeLabel } from '../components/Common';
 import { Icon } from '../components/Icon';
 import { PriceRow } from '../components/ItemRow';
+import { TargetAlertCard } from '../components/UserItems';
 import { AD_CONFIG } from '../config/ads';
+import type { PriceTarget } from '../lib/targets';
 import { allStats, categoryChange, weekWindows, type ItemStat } from '../lib/compute';
 import { categoryOf } from '../lib/data';
 import { arrow, koreanDate, pct, shortDate, trendClass } from '../lib/format';
 import type { PriceData, Prefs } from '../lib/types';
 
-export function Home({ data, prefs, onOpenItem, onGo }: {
+export function Home({ data, prefs, onOpenItem, onGo, favoriteStats, targetHits, onAckTargets }: {
   data: PriceData;
   prefs: Prefs;
   onOpenItem: (s: ItemStat) => void;
-  onGo: (tab: 'trend' | 'region') => void;
+  onGo: (tab: 'trend' | 'region' | 'settings') => void;
+  favoriteStats: ItemStat[];
+  targetHits: { stat: ItemStat; target: PriceTarget }[];
+  onAckTargets: () => void;
 }) {
   const stats = useMemo(() => allStats(data, prefs), [data, prefs]);
   const win = useMemo(() => weekWindows(data.dates), [data]);
@@ -24,6 +29,7 @@ export function Home({ data, prefs, onOpenItem, onGo }: {
 
   return (
     <div className="screen home">
+      {targetHits.length > 0 && <TargetAlertCard hits={targetHits} onOpen={onOpenItem} onAck={onAckTargets} />}
       <section className="hero-card">
         <div className="hero-scope">
           <Icon name="pin" size={14} /> {scopeLabel(prefs)} · 소매가격
@@ -55,6 +61,19 @@ export function Home({ data, prefs, onOpenItem, onGo }: {
       </section>
 
       <AdBanner adGroupId={AD_CONFIG.banner.homeTop} label="홈 상단 배너" />
+
+      <section className="card">
+        <SectionHead title="내 관심 상품" icon="check" action={favoriteStats.length ? '관리' : undefined} onAction={() => onGo('settings')} />
+        {favoriteStats.length === 0 ? (
+          <p className="empty small">품목을 눌러 상세 화면에서 ☆를 누르면 여기에 모아 볼 수 있어요. 희망가를 정해 두면 그 가격 이하일 때 알려드려요.</p>
+        ) : (
+          <div className="price-list">
+            {favoriteStats.map((s) => (
+              <PriceRow key={s.item.id} stat={s} mode={prefs.mode} onClick={() => onOpenItem(s)} />
+            ))}
+          </div>
+        )}
+      </section>
 
       <section className="card">
         <SectionHead title="주요 품목 가격" icon="chart" action="전체보기" onAction={() => onGo('trend')} />

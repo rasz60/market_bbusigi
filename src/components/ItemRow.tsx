@@ -27,7 +27,7 @@ export function PriceRow({ stat, mode, onClick }: { stat: ItemStat; mode: ViewMo
 }
 
 /** 가격 추이 목록 행: 기간 그래프 포함 */
-export function ItemRow({ stat, mode, onClick }: { stat: ItemStat; mode: ViewMode; onClick: () => void }) {
+export function ItemRow({ stat, mode, favorite, onClick }: { stat: ItemStat; mode: ViewMode; favorite?: boolean; onClick: () => void }) {
   const { change, vsPeriod, values } = stat;
   const color = trendClass(change) === 'up' ? '#f04452' : trendClass(change) === 'down' ? '#3182f6' : '#8b95a1';
   const hint =
@@ -36,7 +36,7 @@ export function ItemRow({ stat, mode, onClick }: { stat: ItemStat; mode: ViewMod
     <button className="item-row" onClick={onClick}>
       <span className="icon">{categoryOf(stat.item.category)?.emoji}</span>
       <span className="info">
-        <span className="name">{stat.item.name}</span>
+        <span className="name">{stat.item.name}{favorite && <em className="fav-mark" aria-label="관심 상품">★</em>}</span>
         <span className="unit">{unitLine(stat, mode)}</span>
         {hint && <span className={`hint ${hint[0]}`}>{hint[1]}</span>}
       </span>

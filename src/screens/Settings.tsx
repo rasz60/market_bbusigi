@@ -1,11 +1,23 @@
 import { BRAND } from '../config/brand';
 import { DataNotice, MODE_LABEL } from '../components/Common';
 import { Icon } from '../components/Icon';
+import { MyItemsCard } from '../components/UserItems';
+import type { ItemStat } from '../lib/compute';
+import type { PriceTarget } from '../lib/targets';
 import { CategoryPicker, ModePicker, RegionPicker } from '../components/PrefsFields';
 import { categoryOf, regionName } from '../lib/data';
 import type { PriceData, Prefs } from '../lib/types';
 
-export function Settings({ data, prefs, onChange }: { data: PriceData; prefs: Prefs; onChange: (p: Prefs) => void }) {
+export function Settings({ data, prefs, onChange, favoriteStats, targetRows, onOpenItem, onRemoveFavorite, onRemoveTarget }: {
+  data: PriceData;
+  prefs: Prefs;
+  onChange: (p: Prefs) => void;
+  favoriteStats: ItemStat[];
+  targetRows: { stat: ItemStat; target: PriceTarget; reached: boolean }[];
+  onOpenItem: (s: ItemStat) => void;
+  onRemoveFavorite: (id: string) => void;
+  onRemoveTarget: (id: string) => void;
+}) {
   return (
     <div className="screen">
       <h1 className="screen-title">설정</h1>
@@ -16,6 +28,14 @@ export function Settings({ data, prefs, onChange }: { data: PriceData; prefs: Pr
         <div><small>가격 기준</small><b>{MODE_LABEL[prefs.mode]}</b></div>
         <p className="saved-note"><Icon name="check" size={14} stroke={3} /> 바꾸면 바로 저장되고 모든 화면에 반영돼요. 설정은 이 기기에 저장돼요.</p>
       </section>
+
+      <MyItemsCard
+        favoriteStats={favoriteStats}
+        targetRows={targetRows}
+        onOpen={onOpenItem}
+        onRemoveFavorite={onRemoveFavorite}
+        onRemoveTarget={onRemoveTarget}
+      />
 
       <section className="card">
         <h2 className="card-title">관심 지역</h2>

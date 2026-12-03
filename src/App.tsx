@@ -1,9 +1,12 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   AppHeader, BottomNav, DataStatusBanner, ErrorNotice, LoadingSkeleton, UnavailableNotice, type Tab,
 } from './components/Common';
 import { maybeShowInterstitialOnItemOpen, preloadInterstitial } from './lib/ads';
-import type { ItemStat } from './lib/compute';
+import { itemStat, type ItemStat } from './lib/compute';
+import { isReached, resetRisen } from './lib/targets';
+import { useUserItems } from './lib/useUserItems';
+import { FAVORITE_LIMIT_MSG, useToast } from './components/UserItems';
 import { loadPriceData, sanitizePrefs } from './lib/data';
 import { appStorage } from './lib/storage';
 import type { PriceData, Prefs } from './lib/types';
@@ -27,6 +30,31 @@ export default function App() {
   const [prefs, setPrefs] = useState<Prefs | null | undefined>(undefined); // undefined = 저장소 확인 중
   const [tab, setTab] = useState<Tab>('home');
   const [detail, setDetail] = useState<ItemStat | null>(null);
+  const user = useUserItems();
+  const { toast, show } = useToast();
+  const data = load.state === 'ready' ? load.data : null;
+
+  // 관심 상품·희망가는 관심 품목군 밖의 품목일 수도 있어서 전체 품목 기준으로 계산해요.
+  const statMap = useMemo(() => {
+    const m = new Map<string, ItemStat>();
+    if (data && prefs) for (const it of data.items) m.set(it.id, itemStat(data, prefs, it));
+    return m;
+  }, [data, prefs]);
+
+  // 희망가 위로 다시 올라간 품목은 알림 상태를 초기화해요 (다시 내려오면 또 알려줘요).
+  useEffect(() => {
+    if (!user.ready || statMap.size === 0) return;
+    const next = resetRisen(user.targets, (id) => statMap.get(id));
+    if (next !== user.targets) user.replaceTargets(next);
+  }, [user.ready, statMap]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const targetHits = user.targets
+    .filter((t) => !t.alerted && isReached(t, statMap.get(t.itemId)))
+    .map((t) => ({ target: t, stat: statMap.get(t.itemId)! }));
+  const favoriteStats = user.favorites.map((id) => statMap.get(id)).filter((s): s is ItemStat => !!s);
+  const toggleFavorite = (id: string) => {
+    if (!user.toggleFavorite(id)) show(FAVORITE_LIMIT_MSG);
+  };
 
   const fetchData = useCallback(() => {
     setLoad({ state: 'loading' });
@@ -62,6 +90,7 @@ export default function App() {
 
   const openItem = (s: ItemStat) => {
     setDetail(s);
+    if (targetHits.some((h) => h.stat.item.id === s.item.id)) user.ackTargets([s.item.id]);
     maybeShowInterstitialOnItemOpen();
   };
 
@@ -70,14 +99,25 @@ export default function App() {
   if (load.state === 'loading') return <LoadingSkeleton />;
   if (load.state === 'error') return <ErrorNotice onRetry={fetchData} />;
 
-  const { data } = load;
+  if (!data) return <LoadingSkeleton />;
   if (data.unavailable || data.dates.length === 0 || data.items.length === 0) return <UnavailableNotice onRetry={fetchData} />;
 
   if (detail) {
     return (
       <div className="app">
         <DataStatusBanner data={data} />
-        <ItemDetail data={data} prefs={prefs} stat={detail} onClose={() => setDetail(null)} />
+        <ItemDetail
+          data={data}
+          prefs={prefs}
+          stat={statMap.get(detail.item.id) ?? detail}
+          favorite={user.isFavorite(detail.item.id)}
+          onToggleFavorite={() => toggleFavorite(detail.item.id)}
+          target={user.targetOf(detail.item.id)}
+          onSaveTarget={(price) => user.setTarget(detail.item.id, price)}
+          onRemoveTarget={() => user.removeTarget(detail.item.id)}
+          onClose={() => setDetail(null)}
+        />
+        {toast}
       </div>
     );
   }
@@ -87,12 +127,38 @@ export default function App() {
       <DataStatusBanner data={data} />
       <AppHeader prefs={prefs} onRegionClick={() => setTab('settings')} onSettingsClick={() => setTab('settings')} />
       <main>
-        {tab === 'home' && <Home data={data} prefs={prefs} onOpenItem={openItem} onGo={setTab} />}
-        {tab === 'trend' && <Trend data={data} prefs={prefs} onOpenItem={openItem} />}
+        {tab === 'home' && (
+          <Home
+            data={data}
+            prefs={prefs}
+            onOpenItem={openItem}
+            onGo={setTab}
+            favoriteStats={favoriteStats}
+            targetHits={targetHits}
+            onAckTargets={() => user.ackTargets(targetHits.map((h) => h.target.itemId))}
+          />
+        )}
+        {tab === 'trend' && (
+          <Trend data={data} prefs={prefs} onOpenItem={openItem} favoriteStats={favoriteStats} isFavorite={user.isFavorite} />
+        )}
         {tab === 'region' && <Region data={data} prefs={prefs} />}
-        {tab === 'settings' && <Settings data={data} prefs={prefs} onChange={savePrefs} />}
+        {tab === 'settings' && (
+          <Settings
+            data={data}
+            prefs={prefs}
+            onChange={savePrefs}
+            favoriteStats={favoriteStats}
+            targetRows={user.targets
+              .map((t) => ({ target: t, stat: statMap.get(t.itemId)!, reached: isReached(t, statMap.get(t.itemId)) }))
+              .filter((r) => r.stat)}
+            onOpenItem={openItem}
+            onRemoveFavorite={(id) => user.toggleFavorite(id)}
+            onRemoveTarget={user.removeTarget}
+          />
+        )}
       </main>
       <BottomNav tab={tab} onChange={setTab} />
+      {toast}
     </div>
   );
 }
