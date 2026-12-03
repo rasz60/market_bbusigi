@@ -66,6 +66,10 @@ async function fetchPage(sggCd, pageNo) {
       const res = await fetch(`${ENDPOINT}?${params}`);
       const text = await res.text();
       if (!res.ok) throw new Error(`HTTP ${res.status}: ${text.slice(0, 200)}`);
+      // 게이트웨이 오류는 { OpenAPI_ServiceResponse: { cmmMsgHeader: {...} } } 형태(XML일 수도 있음)로 와요.
+      if (text.includes('OpenAPI_ServiceResponse') || text.includes('cmmMsgHeader')) {
+        throw new Error(`공공데이터포털 게이트웨이 오류: ${text.slice(0, 300)}`);
+      }
       const json = JSON.parse(text);
       if (process.env.DEBUG_API) console.log(text.slice(0, 500));
       // 공공데이터포털 응답은 보통 { response: { header, body } } 형태지만, 혹시 몰라 둘 다 처리해요.
