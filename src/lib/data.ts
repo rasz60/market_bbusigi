@@ -24,6 +24,20 @@ export function nearbyRegions(code: string): string[] {
   return REGIONS.filter((r) => r.group === group).map((r) => r.code);
 }
 
+/** 최근 소매 조사 자료가 하나도 없는 지역 코드 */
+export function regionsWithoutData(data: PriceData | null): Set<string> {
+  if (!data) return new Set();
+  return new Set(REGIONS.map((r) => r.code).filter((c) => !data.series[c] || Object.keys(data.series[c]).length === 0));
+}
+
+/** 지금 설정(지역·기준)으로 보여줄 조사 자료가 있는지 */
+export function scopeHasData(data: PriceData, prefs: Prefs): boolean {
+  if (prefs.mode === 'lowest') return true;
+  const codes = prefs.mode === 'region' ? [prefs.region] : nearbyRegions(prefs.region);
+  const none = regionsWithoutData(data);
+  return codes.some((c) => !none.has(c));
+}
+
 /** 저장된 설정이 지금 앱 구성과 맞는지 확인하고, 맞지 않는 값은 걸러내요. */
 export function sanitizePrefs(raw: unknown): Prefs | null {
   if (!raw || typeof raw !== 'object') return null;

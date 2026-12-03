@@ -7,11 +7,11 @@ import { TargetAlertCard } from '../components/UserItems';
 import { AD_CONFIG } from '../config/ads';
 import type { PriceTarget } from '../lib/targets';
 import { allStats, categoryChange, weekWindows, type ItemStat } from '../lib/compute';
-import { categoryOf } from '../lib/data';
+import { categoryOf, nearbyRegions, regionName, scopeHasData } from '../lib/data';
 import { arrow, koreanDate, pct, shortDate, trendClass } from '../lib/format';
-import type { PriceData, Prefs } from '../lib/types';
+import type { PriceData, Prefs, ViewMode } from '../lib/types';
 
-export function Home({ data, prefs, onOpenItem, onGo, favoriteStats, targetHits, onAckTargets }: {
+export function Home({ data, prefs, onOpenItem, onGo, favoriteStats, targetHits, onAckTargets, onSwitchMode }: {
   data: PriceData;
   prefs: Prefs;
   onOpenItem: (s: ItemStat) => void;
@@ -19,7 +19,12 @@ export function Home({ data, prefs, onOpenItem, onGo, favoriteStats, targetHits,
   favoriteStats: ItemStat[];
   targetHits: { stat: ItemStat; target: PriceTarget }[];
   onAckTargets: () => void;
+  onSwitchMode: (mode: ViewMode) => void;
 }) {
+  // 관심 지역에 최근 조사 자료가 없으면 볼 수 있는 기준을 안내해요. (주변 지역이 없는 ‘온라인’은 전국 최저가로)
+  const hasData = scopeHasData(data, prefs);
+  const altMode: ViewMode =
+    prefs.mode === 'region' && nearbyRegions(prefs.region).length > 1 && scopeHasData(data, { ...prefs, mode: 'nearby' }) ? 'nearby' : 'lowest';
   const stats = useMemo(() => allStats(data, prefs), [data, prefs]);
   const win = useMemo(() => weekWindows(data.dates), [data]);
   const overall = categoryChange(stats);
@@ -29,6 +34,15 @@ export function Home({ data, prefs, onOpenItem, onGo, favoriteStats, targetHits,
 
   return (
     <div className="screen home">
+      {!hasData && (
+        <section className="card no-data-card">
+          <b>{regionName(prefs.region)}의 최근 소매가격 조사 자료가 없어요</b>
+          <p>공공데이터에 이 지역의 최근 조사 가격이 올라오지 않았어요. 다른 기준으로 보면 가격을 확인할 수 있어요.</p>
+          <button className="btn-primary" onClick={() => onSwitchMode(altMode)}>
+            {altMode === 'nearby' ? '주변 지역까지 보기' : '전국 최저가 기준으로 보기'}
+          </button>
+        </section>
+      )}
       {targetHits.length > 0 && <TargetAlertCard hits={targetHits} onOpen={onOpenItem} onAck={onAckTargets} />}
       <section className="hero-card">
         <div className="hero-scope">

@@ -50,7 +50,7 @@ const toNumber = (v) => {
 const end = new Date();
 const start = new Date(end.getTime() - (DAYS - 1) * 86400000);
 
-async function fetchPage(sggCd, pageNo) {
+async function fetchPage(sggCd, pageNo, { anyType = false } = {}) {
   const params = new URLSearchParams({
     serviceKey: KEY,
     returnType: 'JSON',
@@ -61,6 +61,7 @@ async function fetchPage(sggCd, pageNo) {
     'cond[se_cd::EQ]': RETAIL,
     'cond[sgg_cd::EQ]': sggCd,
   });
+  if (anyType) params.delete('cond[se_cd::EQ]');
   for (let attempt = 1; attempt <= 3; attempt++) {
     try {
       const res = await fetch(`${ENDPOINT}?${params}`, { headers: { Accept: '*/*' } });
@@ -113,6 +114,26 @@ for (const r of regions) {
     loggedSample = true;
   }
   allRows.push(...rows);
+}
+
+// 소매 0건인 지역은 원인을 알 수 있게 구분 조건 없이 한 번 더 조회해서 로그로 남겨요 (데이터에는 넣지 않아요).
+const empty = regions.filter((r) => !allRows.some((row) => row.sgg_cd === r.code));
+if (empty.length && allRows.length) {
+  console.log(`\n소매 0건 지역 ${empty.length}곳: ${empty.map((r) => r.name).join(', ')} → 도·소매 구분 없이 다시 확인해요`);
+  for (const r of empty) {
+    try {
+      const { items, totalCount } = await fetchPage(r.code, 1, { anyType: true });
+      const kinds = {};
+      let last = '';
+      for (const it of items) {
+        kinds[it.se_nm ?? it.se_cd] = (kinds[it.se_nm ?? it.se_cd] ?? 0) + 1;
+        if ((it.exmn_ymd ?? '') > last) last = it.exmn_ymd;
+      }
+      console.log(`  ${r.name}(${r.code}): 전체 ${totalCount}건`, totalCount ? `구분 ${JSON.stringify(kinds)} (첫 페이지 기준), 최근 조사일 ${last}` : '— 기간 내 조사 자료 없음');
+    } catch (err) {
+      console.log(`  ${r.name}(${r.code}): 확인 실패 ${err.message.slice(0, 120)}`);
+    }
+  }
 }
 
 if (allRows.length === 0) {

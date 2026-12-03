@@ -7,7 +7,7 @@ import { itemStat, type ItemStat } from './lib/compute';
 import { isReached, resetRisen } from './lib/targets';
 import { useUserItems } from './lib/useUserItems';
 import { FAVORITE_LIMIT_MSG, useToast } from './components/UserItems';
-import { loadPriceData, sanitizePrefs } from './lib/data';
+import { loadPriceData, regionsWithoutData, sanitizePrefs } from './lib/data';
 import { appStorage } from './lib/storage';
 import type { PriceData, Prefs } from './lib/types';
 import { Home } from './screens/Home';
@@ -51,6 +51,7 @@ export default function App() {
   const targetHits = user.targets
     .filter((t) => !t.alerted && isReached(t, statMap.get(t.itemId)))
     .map((t) => ({ target: t, stat: statMap.get(t.itemId)! }));
+  const noData = useMemo(() => regionsWithoutData(data), [data]);
   const favoriteStats = user.favorites.map((id) => statMap.get(id)).filter((s): s is ItemStat => !!s);
   const toggleFavorite = (id: string) => {
     if (!user.toggleFavorite(id)) show(FAVORITE_LIMIT_MSG);
@@ -95,7 +96,7 @@ export default function App() {
   };
 
   if (prefs === undefined) return <LoadingSkeleton />;
-  if (prefs === null) return <Onboarding onDone={savePrefs} />;
+  if (prefs === null) return <Onboarding onDone={savePrefs} noData={noData} />;
   if (load.state === 'loading') return <LoadingSkeleton />;
   if (load.state === 'error') return <ErrorNotice onRetry={fetchData} />;
 
@@ -136,6 +137,7 @@ export default function App() {
             favoriteStats={favoriteStats}
             targetHits={targetHits}
             onAckTargets={() => user.ackTargets(targetHits.map((h) => h.target.itemId))}
+            onSwitchMode={(mode) => savePrefs({ ...prefs, mode })}
           />
         )}
         {tab === 'trend' && (
@@ -147,6 +149,7 @@ export default function App() {
             data={data}
             prefs={prefs}
             onChange={savePrefs}
+            noData={noData}
             favoriteStats={favoriteStats}
             targetRows={user.targets
               .map((t) => ({ target: t, stat: statMap.get(t.itemId)!, reached: isReached(t, statMap.get(t.itemId)) }))

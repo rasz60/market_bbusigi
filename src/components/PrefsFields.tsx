@@ -5,7 +5,8 @@ import type { Prefs, ViewMode } from '../lib/types';
 import { Icon, type IconName } from './Icon';
 
 /** 1단계 시·도 → 2단계 시·군·구. 검색하면 바로 고를 수 있어요. API가 제공하는 조사 지역만 보여줘요. */
-export function RegionPicker({ value, onChange }: { value: string; onChange: (code: string) => void }) {
+/** noData: 최근 소매 조사 자료가 없는 지역 코드 (데이터를 불러온 뒤에만 알 수 있어요) */
+export function RegionPicker({ value, onChange, noData }: { value: string; onChange: (code: string) => void; noData?: Set<string> }) {
   const [sido, setSido] = useState(() => sidoOf(value) || '');
   const [q, setQ] = useState('');
   const results = useMemo(
@@ -32,7 +33,7 @@ export function RegionPicker({ value, onChange }: { value: string; onChange: (co
           {results.length === 0 && <p className="hint-text">조사 지역 중에 일치하는 곳이 없어요.</p>}
           {results.map((r) => (
             <button key={r.code} className={`result-row ${value === r.code ? 'on' : ''}`} onClick={() => { onChange(r.code); setSido(r.sido); setQ(''); }}>
-              <span>{r.sido === r.name ? r.name : `${r.sido} ${r.name}`}</span>
+              <span>{r.sido === r.name ? r.name : `${r.sido} ${r.name}`}{noData?.has(r.code) && <small className="no-data"> 자료 없음</small>}</span>
               {value === r.code && <Icon name="check" size={18} />}
             </button>
           ))}
@@ -50,10 +51,10 @@ export function RegionPicker({ value, onChange }: { value: string; onChange: (co
               <div className="field-label">시·군·구</div>
               <div className="chip-grid">
                 {regionsInSido(sido).map((r) => (
-                  <button key={r.code} className={`chip ${value === r.code ? 'on' : ''}`} onClick={() => onChange(r.code)}>{r.name}</button>
+                  <button key={r.code} className={`chip ${value === r.code ? 'on' : ''} ${noData?.has(r.code) ? 'dim' : ''}`} onClick={() => onChange(r.code)}>{r.name}</button>
                 ))}
               </div>
-              <p className="hint-text">공공데이터에서 가격을 조사하는 지역만 고를 수 있어요.</p>
+              <p className="hint-text">공공데이터에서 가격을 조사하는 지역만 고를 수 있어요.{noData && noData.size > 0 && ' 흐리게 보이는 지역은 최근 조사 자료가 없어요.'}</p>
             </>
           )}
         </>
@@ -63,6 +64,9 @@ export function RegionPicker({ value, onChange }: { value: string; onChange: (co
         <div className="selected-line">
           <Icon name="pin" size={16} /> 선택한 지역 <b>{sidoOf(value) === regionName(value) ? regionName(value) : `${sidoOf(value)} ${regionName(value)}`}</b>
         </div>
+      )}
+      {value && noData?.has(value) && (
+        <p className="hint-text warn">최근 이 지역의 소매가격 조사 자료가 없어요. ‘주변 지역까지’나 ‘전국 최저가’ 기준으로 보면 가격을 볼 수 있어요.</p>
       )}
     </div>
   );

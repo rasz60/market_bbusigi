@@ -8,10 +8,11 @@ import { CategoryPicker, ModePicker, RegionPicker } from '../components/PrefsFie
 import { categoryOf, regionName } from '../lib/data';
 import type { PriceData, Prefs } from '../lib/types';
 
-export function Settings({ data, prefs, onChange, favoriteStats, targetRows, onOpenItem, onRemoveFavorite, onRemoveTarget }: {
+export function Settings({ data, prefs, onChange, noData, favoriteStats, targetRows, onOpenItem, onRemoveFavorite, onRemoveTarget }: {
   data: PriceData;
   prefs: Prefs;
   onChange: (p: Prefs) => void;
+  noData: Set<string>;
   favoriteStats: ItemStat[];
   targetRows: { stat: ItemStat; target: PriceTarget; reached: boolean }[];
   onOpenItem: (s: ItemStat) => void;
@@ -39,7 +40,7 @@ export function Settings({ data, prefs, onChange, favoriteStats, targetRows, onO
 
       <section className="card">
         <h2 className="card-title">관심 지역</h2>
-        <RegionPicker value={prefs.region} onChange={(region) => onChange({ ...prefs, region })} />
+        <RegionPicker value={prefs.region} noData={noData} onChange={(region) => onChange({ ...prefs, region })} />
       </section>
 
       <section className="card">

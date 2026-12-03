@@ -17,7 +17,7 @@ const FEATURES: { icon: IconName; label: string }[] = [
 ];
 
 /** 첫 실행에만 보여요. 완료하면 설정이 저장되고, 다음부터는 바로 홈으로 들어가요. */
-export function Onboarding({ onDone }: { onDone: (p: Prefs) => void }) {
+export function Onboarding({ onDone, noData }: { onDone: (p: Prefs) => void; noData?: Set<string> }) {
   const [step, setStep] = useState(-1); // -1: 시작 화면
   const [prefs, setPrefs] = useState<Prefs>({ region: '', categories: ['200', '400', '500'], mode: 'region' });
 
@@ -62,7 +62,7 @@ export function Onboarding({ onDone }: { onDone: (p: Prefs) => void }) {
       <p className="ob-sub">{STEPS[step].sub}</p>
 
       <div className="ob-body">
-        {step === 0 && <RegionPicker value={prefs.region} onChange={(region) => setPrefs({ ...prefs, region })} />}
+        {step === 0 && <RegionPicker value={prefs.region} noData={noData} onChange={(region) => setPrefs({ ...prefs, region })} />}
         {step === 1 && <CategoryPicker value={prefs.categories} onChange={(categories) => setPrefs({ ...prefs, categories })} />}
         {step === 2 && <ModePicker prefs={prefs} onChange={(mode) => setPrefs({ ...prefs, mode })} />}
       </div>

@@ -311,3 +311,13 @@ body { max-width: 480px; margin: 0 auto; background: var(--bg); }
 
 .toast { position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 50; background: rgba(25, 31, 40, 0.92); color: #fff; font-size: 14px; padding: 11px 16px; border-radius: 12px; white-space: nowrap; animation: toast-in .2s ease-out; }
 @keyframes toast-in { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+/* ---------- 조사 자료 없는 지역 ---------- */
+.no-data { font-size: 11px; color: var(--text-3); font-weight: 400; }
+.chip.on .no-data { color: inherit; opacity: .8; }
+.no-data-card { border: 1.5px solid #ffd8a8; margin-bottom: 12px; }
+.no-data-card b { font-size: 15px; }
+.no-data-card p { font-size: 13px; color: var(--text-2); margin: 6px 0 12px; line-height: 1.5; }
+.chip.dim:not(.on) { color: var(--text-3); background: #f7f8fa; }
+.no-data-card .btn-primary { width: 100%; }
+.hero-value.flat { font-size: 20px; line-height: 1.4; }
