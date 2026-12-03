@@ -63,7 +63,7 @@ async function fetchPage(sggCd, pageNo) {
   });
   for (let attempt = 1; attempt <= 3; attempt++) {
     try {
-      const res = await fetch(`${ENDPOINT}?${params}`);
+      const res = await fetch(`${ENDPOINT}?${params}`, { headers: { Accept: '*/*' } });
       const text = await res.text();
       if (!res.ok) throw new Error(`HTTP ${res.status}: ${text.slice(0, 200)}`);
       // 게이트웨이 오류는 { OpenAPI_ServiceResponse: { cmmMsgHeader: {...} } } 형태(XML일 수도 있음)로 와요.
@@ -84,7 +84,8 @@ async function fetchPage(sggCd, pageNo) {
       return { items, totalCount: Number(body.totalCount ?? items.length) };
     } catch (err) {
       if (attempt === 3) throw err;
-      await new Promise((r) => setTimeout(r, 1000 * attempt));
+      // 게이트웨이 오류(04 등)는 잠시 뒤 재시도하면 풀리는 경우가 있어요.
+      await new Promise((r) => setTimeout(r, 8000 * attempt));
     }
   }
 }
