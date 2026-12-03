@@ -45,6 +45,8 @@ export default function App() {
   if (prefs === null) return <Onboarding onDone={savePrefs} />;
   if (error) return <div className="loading">{error}<br /><button onClick={() => location.reload()}>다시 시도</button></div>;
   if (!data) return <div className="loading">물가 정보를 불러오는 중…</div>;
+  if (data.dates.length === 0 || data.items.length === 0)
+    return <div className="loading">아직 가격 정보가 준비되지 않았어요.<br />잠시 후 다시 확인해 주세요.</div>;
 
   if (detail) {
     return (

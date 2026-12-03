@@ -67,6 +67,7 @@ async function fetchPage(sggCd, pageNo) {
       const text = await res.text();
       if (!res.ok) throw new Error(`HTTP ${res.status}: ${text.slice(0, 200)}`);
       const json = JSON.parse(text);
+      if (process.env.DEBUG_API) console.log(text.slice(0, 500));
       // 공공데이터포털 응답은 보통 { response: { header, body } } 형태지만, 혹시 몰라 둘 다 처리해요.
       const root = json.response ?? json;
       const code = root.header?.resultCode;
@@ -97,11 +98,21 @@ async function fetchRegion(sggCd) {
 }
 
 const allRows = [];
+let loggedSample = false;
 for (const r of regions) {
   process.stdout.write(`${r.name}(${r.code}) 수집 중... `);
   const rows = await fetchRegion(r.code);
   console.log(`${rows.length}건`);
+  if (rows.length && !loggedSample) {
+    console.log('응답 예시:', JSON.stringify(rows[0]));
+    loggedSample = true;
+  }
   allRows.push(...rows);
+}
+
+if (allRows.length === 0) {
+  console.error('수집된 데이터가 0건이에요. 빈 데이터로 배포하지 않도록 중단해요. (scripts/probe.mjs로 원인을 확인하세요)');
+  process.exit(1);
 }
 
 // 품목마다 대표 품종·등급 하나를 고릅니다: '상품' 등급 우선, 그다음 데이터가 가장 많은 조합.

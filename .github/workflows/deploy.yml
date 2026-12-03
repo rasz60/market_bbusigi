@@ -41,6 +41,12 @@ jobs:
             npm run data:mock
           fi
 
+      - name: 수집 실패 원인 진단
+        if: failure()
+        env:
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+        run: node scripts/probe.mjs
+
       - run: npm run build
 
       - uses: actions/upload-pages-artifact@v3
