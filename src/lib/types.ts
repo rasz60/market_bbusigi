@@ -9,6 +9,10 @@ export interface Item {
 
 export interface PriceData {
   isMock: boolean;
+  /** 실제 데이터가 하나도 없어 조회할 수 없는 상태 */
+  unavailable?: boolean;
+  /** 가장 최근 수집이 실패한 시각. 있으면 지난 데이터를 보여주는 중이에요. */
+  collectFailedAt?: string;
   source: string;
   updatedAt: string;
   /** YYYY-MM-DD, 오름차순 */

@@ -50,18 +50,11 @@ jobs:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
         run: node scripts/probe.mjs
 
-      - name: 수집 실패 시 기존 데이터 유지 (없으면 예시 데이터)
+      - name: 수집 실패 시 기존 데이터 유지 (없으면 조회 불가 안내)
         if: steps.collect.outcome == 'failure'
         run: |
-          echo "::warning::가격 수집에 실패했어요. 지금 배포된 데이터를 유지해요."
-          URL="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/data/prices.json"
-          if curl -sfL "$URL" -o /tmp/prev.json && node -e "const d=require('/tmp/prev.json'); process.exit(d.items?.length && d.dates?.length ? 0 : 1)"; then
-            cp /tmp/prev.json public/data/prices.json
-            echo "기존 데이터를 유지했어요: $URL"
-          else
-            echo "::warning::유지할 데이터가 없어서 예시 데이터로 배포해요."
-            npm run data:mock
-          fi
+          echo "::warning::가격 수집에 실패했어요."
+          node scripts/fallback.mjs "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/data/prices.json"
 
       - run: npm run build
 

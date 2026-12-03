@@ -30,8 +30,22 @@ export function AppHeader({ prefs, onScopeClick }: { prefs: Prefs; onScopeClick:
 }
 
 export function MockNotice({ data }: { data: PriceData }) {
-  if (!data.isMock) return null;
-  return <div className="mock-notice">예시 데이터로 보여주는 화면이에요 · 실제 가격 아님</div>;
+  if (data.isMock) return <div className="mock-notice">예시 데이터로 보여주는 화면이에요 · 실제 가격 아님</div>;
+  const last = data.dates[data.dates.length - 1];
+  if (data.collectFailedAt && last)
+    return <div className="mock-notice">최신 가격을 가져오지 못해 {koreanDate(last)} 조사 기준 정보를 보여드려요</div>;
+  return null;
+}
+
+export function UnavailableNotice() {
+  return (
+    <div className="unavailable">
+      <div className="emoji">🧺</div>
+      <h1>지금은 물가 정보를 조회하기 어려워요</h1>
+      <p>공공데이터 제공 기관에서 가격 정보를 가져오지 못했어요.<br />데이터가 수집되면 자동으로 다시 보여드릴게요.</p>
+      <button onClick={() => location.reload()}>다시 시도</button>
+    </div>
+  );
 }
 
 export function DataNotice({ data }: { data: PriceData }) {
