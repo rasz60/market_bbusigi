@@ -25,14 +25,16 @@ DATA_GO_KR_KEY=발급받은_인증키 npm run data:collect
 
 `.github/workflows/deploy.yml`이 main 푸시 때와 매일 2회(한국시간 10:17, 16:17) 실행돼요.
 
-1. 저장소 Settings → Secrets and variables → Actions → New repository secret에 `DATA_GO_KR_KEY`(공공데이터포털 일반 인증키)를 등록해요. 없으면 예시 데이터로 배포돼요.
+1. 저장소 Settings → Secrets and variables → Actions → New repository secret에 `DATA_GO_KR_KEY`(공공데이터포털 일반 인증키)를 등록해요.
+   - 시크릿이 없으면 예시(더미) 데이터로 배포돼요.
+   - 시크릿이 있어도 Actions → Run workflow에서 `use_mock`을 체크하면 예시 데이터로 배포돼요.
 2. 수집한 `prices.json`과 웹 화면이 GitHub Pages에 올라가요.
    - 화면: `https://<계정>.github.io/<저장소>/`
    - 데이터: `https://<계정>.github.io/<저장소>/data/prices.json` → 미니앱 빌드 때 `VITE_DATA_URL`로 지정하면 매일 갱신된 가격을 읽어요.
 
 ### 수집이 실패하면
 
-`scripts/fallback.mjs`가 실행돼요. 별도 DB 없이 지금 배포된 `prices.json`을 저장소처럼 써요.
+시크릿이 있는데 수집에 실패하면 `scripts/fallback.mjs`가 실행돼요. 별도 DB 없이 지금 배포된 `prices.json`을 저장소처럼 써요.
 
 - 이전에 수집한 실제 데이터가 있으면 그대로 유지하고, 앱 상단에 "최신 가격을 가져오지 못해 ○월 ○일 조사 기준 정보를 보여드려요"가 표시돼요.
 - 실제 데이터가 없으면 예시 가격을 배포하지 않고, 앱에 "지금은 물가 정보를 조회하기 어려워요" 안내가 나와요.

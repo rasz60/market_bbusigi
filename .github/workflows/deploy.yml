@@ -7,6 +7,11 @@ on:
     # 매일 한국시간 오전 10시 17분, 오후 4시 17분 (UTC 01:17, 07:17)
     - cron: '17 1,7 * * *'
   workflow_dispatch:
+    inputs:
+      use_mock:
+        description: '시크릿이 있어도 예시(더미) 데이터로 배포'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -21,7 +26,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      HAS_KEY: ${{ secrets.DATA_GO_KR_KEY != '' }}
+      # 시크릿이 없거나, 수동 실행에서 예시 데이터를 고르면 더미 데이터로 배포해요.
+      USE_MOCK: ${{ secrets.DATA_GO_KR_KEY == '' || inputs.use_mock == true }}
     steps:
       - uses: actions/checkout@v4
 
@@ -32,20 +38,22 @@ jobs:
 
       - run: npm ci
 
+      - name: 예시(더미) 데이터 생성
+        if: env.USE_MOCK == 'true'
+        run: |
+          echo "::notice::예시(더미) 데이터로 배포해요. 화면 상단에 '예시 데이터' 표시가 나와요."
+          npm run data:mock
+
       - name: 가격 데이터 수집
         id: collect
+        if: env.USE_MOCK != 'true'
         continue-on-error: true
         env:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
-        run: |
-          if [ -z "$DATA_GO_KR_KEY" ]; then
-            echo "::warning::DATA_GO_KR_KEY 시크릿이 없어요."
-            exit 1
-          fi
-          npm run data:collect
+        run: npm run data:collect
 
       - name: 수집 실패 원인 진단
-        if: steps.collect.outcome == 'failure' && env.HAS_KEY == 'true'
+        if: steps.collect.outcome == 'failure'
         env:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
         run: node scripts/probe.mjs
