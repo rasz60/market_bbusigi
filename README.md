@@ -52,8 +52,8 @@ npm run deploy      # ait deploy (콘솔 토큰 필요: npx ait token add)
 | 앱 이름·로고·문구 | `src/config/brand.ts`, `public/logo.svg` |
 | 앱인토스 앱 ID | `apps-in-toss.config.ts`의 `appName` |
 | 광고 그룹 ID·노출 빈도 | `src/config/ads.ts` |
-| 지역 목록·주변 지역 묶음 | `src/config/regions.json` (`group`) |
-| 관심 품목 부류·제외 품목 | `src/config/categories.json` |
+| 지역 목록·시·도 묶음·주변 지역 묶음 | `src/config/regions.json` (`sido`, `group`) |
+| 관심 품목군(채소·과일·축산물·수산물·식량작물)·예시 문구·제외 품목 | `src/config/categories.json` |
 | 그래프 색 | `src/config/theme.ts` |
 
 ## 광고 배치
@@ -68,3 +68,9 @@ npm run deploy      # ait deploy (콘솔 토큰 필요: npx ait token add)
 | 품목 상세 진입 | 전면 | 3번째 열람마다, 최소 90초 간격 |
 
 온보딩·설정 화면에는 광고를 넣지 않았어요. 브라우저에서는 점선 자리표시가 보이고, 토스 앱 안에서는 실제 광고가 붙어요. 광고가 없으면 자리가 접혀요.
+
+## 설정 저장 방식
+
+로그인 없이 기기에 저장해요. 토스 앱 안에서는 앱인토스 `Storage`(앱을 종료해도 유지), 브라우저에서는 `localStorage`를 써요.
+저장된 설정이 있으면 첫 화면을 건너뛰고 바로 홈으로 들어가요. 기기를 바꾸면 설정을 다시 해야 해요.
+여러 기기에서 설정을 이어 쓰려면 앱인토스 `User.getAnonymousKey`(익명 사용자 키)와 서버 저장소를 붙이면 돼요.

@@ -5,5 +5,4 @@ export const CATEGORY_COLORS: Record<string, string> = {
   '500': '#8b5cf6',
   '600': '#0ea5e9',
   '100': '#d97706',
-  '300': '#a16207',
 };

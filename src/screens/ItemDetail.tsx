@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { AdBanner } from '../components/AdBanner';
 import { LineChart } from '../components/Charts';
 import { scopeLabel } from '../components/Common';
+import { Icon } from '../components/Icon';
 import { AD_CONFIG } from '../config/ads';
 import type { ItemStat } from '../lib/compute';
 import { REGIONS, categoryOf, regionName } from '../lib/data';
@@ -35,7 +36,7 @@ export function ItemDetail({ data, prefs, stat, onClose }: {
   return (
     <div className="detail">
       <div className="detail-top">
-        <button className="back" onClick={onClose} aria-label="뒤로">‹</button>
+        <button className="icon-btn" onClick={onClose} aria-label="뒤로"><Icon name="back" size={22} /></button>
         <span>{categoryOf(item.category)?.name}</span>
         <span />
       </div>
@@ -51,13 +52,13 @@ export function ItemDetail({ data, prefs, stat, onClose }: {
           <b>{won(stat.latest)}</b>
           <span className={trendClass(stat.change)}>지난주보다 {pct(stat.change)} {arrow(stat.change)}</span>
           <small>
-            {scopeLabel(prefs)} 기준
+            {scopeLabel(prefs)} 기준 · 소매가격
             {prefs.mode === 'lowest' && stat.latestRegion && ` · 최저가 지역 ${regionName(stat.latestRegion)}`}
           </small>
         </div>
 
         <section className="card">
-          <h2>최근 1개월 가격</h2>
+          <h2 className="card-title">최근 가격 (원)</h2>
           <LineChart
             series={[{ name: item.name, color: '#3182f6', values: stat.values }]}
             dates={data.dates}
@@ -74,13 +75,13 @@ export function ItemDetail({ data, prefs, stat, onClose }: {
         <AdBanner adGroupId={AD_CONFIG.banner.itemDetail} label="품목 상세 배너" />
 
         <section className="card">
-          <h2>지역별 최근 가격</h2>
+          <h2 className="card-title">지역별 최근 조사 가격</h2>
           <ol className="rank-list">
             {byRegion.slice(0, 5).map((r, i) => (
               <li key={r.code} className={r.code === prefs.region ? 'mine' : ''}>
                 <span className="no">{i + 1}</span>
                 <span className="nm">{regionName(r.code)}</span>
-                <span className="idx">{won(r.price)}</span>
+                <span className="idx wide">{won(r.price)}</span>
               </li>
             ))}
             {mine && mineIdx >= 5 && (
@@ -89,7 +90,7 @@ export function ItemDetail({ data, prefs, stat, onClose }: {
                 <li className="mine">
                   <span className="no">{mineIdx + 1}</span>
                   <span className="nm">{regionName(mine.code)} (관심 지역)</span>
-                  <span className="idx">{won(mine.price)}</span>
+                  <span className="idx wide">{won(mine.price)}</span>
                 </li>
               </>
             )}

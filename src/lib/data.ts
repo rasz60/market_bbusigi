@@ -1,4 +1,4 @@
-import type { PriceData } from './types';
+import type { PriceData, Prefs } from './types';
 import regionsJson from '../config/regions.json';
 import categoriesJson from '../config/categories.json';
 
@@ -9,6 +9,9 @@ import categoriesJson from '../config/categories.json';
 const DATA_URL = import.meta.env.VITE_DATA_URL || './data/prices.json';
 
 export const REGIONS = regionsJson.regions;
+export const SIDO_ORDER = regionsJson.sidoOrder;
+export const regionsInSido = (sido: string) => REGIONS.filter((r) => r.sido === sido);
+export const sidoOf = (code: string) => REGIONS.find((r) => r.code === code)?.sido ?? '';
 export const REGION_GROUPS = regionsJson.groups as Record<string, string>;
 export const CATEGORIES = categoriesJson.categories;
 
@@ -19,6 +22,17 @@ export function nearbyRegions(code: string): string[] {
   const group = REGIONS.find((r) => r.code === code)?.group;
   if (!group || group === 'online') return [code];
   return REGIONS.filter((r) => r.group === group).map((r) => r.code);
+}
+
+/** 저장된 설정이 지금 앱 구성과 맞는지 확인하고, 맞지 않는 값은 걸러내요. */
+export function sanitizePrefs(raw: unknown): Prefs | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const p = raw as Partial<Prefs>;
+  if (!p.region || !REGIONS.some((r) => r.code === p.region)) return null;
+  const categories = (p.categories ?? []).filter((c) => CATEGORIES.some((x) => x.code === c));
+  if (categories.length === 0) return null;
+  const mode = p.mode === 'nearby' || p.mode === 'lowest' ? p.mode : 'region';
+  return { region: p.region, categories, mode };
 }
 
 export async function loadPriceData(): Promise<PriceData> {

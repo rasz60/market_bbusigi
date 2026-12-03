@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react';
-import { AppHeader, BottomNav, MockNotice, UnavailableNotice, type Tab } from './components/Common';
-import { preloadInterstitial, maybeShowInterstitialOnItemOpen } from './lib/ads';
+import { useCallback, useEffect, useState } from 'react';
+import {
+  AppHeader, BottomNav, DataStatusBanner, ErrorNotice, LoadingSkeleton, UnavailableNotice, type Tab,
+} from './components/Common';
+import { maybeShowInterstitialOnItemOpen, preloadInterstitial } from './lib/ads';
 import type { ItemStat } from './lib/compute';
-import { loadPriceData } from './lib/data';
+import { loadPriceData, sanitizePrefs } from './lib/data';
 import { appStorage } from './lib/storage';
 import type { PriceData, Prefs } from './lib/types';
 import { Home } from './screens/Home';
@@ -12,20 +14,41 @@ import { Region } from './screens/Region';
 import { Settings } from './screens/Settings';
 import { Trend } from './screens/Trend';
 
+/**
+ * 설정은 로그인 없이 기기에 저장해요 (토스 앱 안: 앱인토스 Storage, 브라우저: localStorage).
+ * 저장된 설정이 있으면 첫 화면을 건너뛰고 바로 홈으로 들어가요.
+ */
 const PREFS_KEY = 'prefs.v1';
 
+type Load = { state: 'loading' } | { state: 'error' } | { state: 'ready'; data: PriceData };
+
 export default function App() {
-  const [data, setData] = useState<PriceData | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [prefs, setPrefs] = useState<Prefs | null | undefined>(undefined); // undefined = 불러오는 중
+  const [load, setLoad] = useState<Load>({ state: 'loading' });
+  const [prefs, setPrefs] = useState<Prefs | null | undefined>(undefined); // undefined = 저장소 확인 중
   const [tab, setTab] = useState<Tab>('home');
   const [detail, setDetail] = useState<ItemStat | null>(null);
 
-  useEffect(() => {
-    loadPriceData().then(setData).catch((e) => setError(String(e.message ?? e)));
-    appStorage.get(PREFS_KEY).then((v) => setPrefs(v ? (JSON.parse(v) as Prefs) : null));
-    preloadInterstitial();
+  const fetchData = useCallback(() => {
+    setLoad({ state: 'loading' });
+    loadPriceData()
+      .then((data) => setLoad({ state: 'ready', data }))
+      .catch(() => setLoad({ state: 'error' }));
   }, []);
+
+  useEffect(() => {
+    fetchData();
+    appStorage
+      .get(PREFS_KEY)
+      .then((v) => {
+        try {
+          setPrefs(v ? sanitizePrefs(JSON.parse(v)) : null);
+        } catch {
+          setPrefs(null);
+        }
+      })
+      .catch(() => setPrefs(null));
+    preloadInterstitial();
+  }, [fetchData]);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -33,6 +56,7 @@ export default function App() {
 
   const savePrefs = (p: Prefs) => {
     setPrefs(p);
+    setDetail(null);
     appStorage.set(PREFS_KEY, JSON.stringify(p));
   };
 
@@ -41,16 +65,18 @@ export default function App() {
     maybeShowInterstitialOnItemOpen();
   };
 
-  if (prefs === undefined) return <div className="loading">불러오는 중…</div>;
+  if (prefs === undefined) return <LoadingSkeleton />;
   if (prefs === null) return <Onboarding onDone={savePrefs} />;
-  if (error) return <div className="loading">{error}<br /><button onClick={() => location.reload()}>다시 시도</button></div>;
-  if (!data) return <div className="loading">물가 정보를 불러오는 중…</div>;
-  if (data.unavailable || data.dates.length === 0 || data.items.length === 0) return <UnavailableNotice />;
+  if (load.state === 'loading') return <LoadingSkeleton />;
+  if (load.state === 'error') return <ErrorNotice onRetry={fetchData} />;
+
+  const { data } = load;
+  if (data.unavailable || data.dates.length === 0 || data.items.length === 0) return <UnavailableNotice onRetry={fetchData} />;
 
   if (detail) {
     return (
       <div className="app">
-        <MockNotice data={data} />
+        <DataStatusBanner data={data} />
         <ItemDetail data={data} prefs={prefs} stat={detail} onClose={() => setDetail(null)} />
       </div>
     );
@@ -58,8 +84,8 @@ export default function App() {
 
   return (
     <div className="app">
-      <MockNotice data={data} />
-      <AppHeader prefs={prefs} onScopeClick={() => setTab('settings')} />
+      <DataStatusBanner data={data} />
+      <AppHeader prefs={prefs} onRegionClick={() => setTab('settings')} onSettingsClick={() => setTab('settings')} />
       <main>
         {tab === 'home' && <Home data={data} prefs={prefs} onOpenItem={openItem} onGo={setTab} />}
         {tab === 'trend' && <Trend data={data} prefs={prefs} onOpenItem={openItem} />}
