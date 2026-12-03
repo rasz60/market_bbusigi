@@ -18,7 +18,7 @@ export interface UserItems {
   toggleFavorite: (id: string) => boolean;
   targetOf: (id: string) => PriceTarget | undefined;
   /** 저장에 실패하면(개수 초과) false */
-  setTarget: (id: string, price: number) => boolean;
+  setTarget: (id: string, price: number, region: string) => boolean;
   removeTarget: (id: string) => void;
   ackTargets: (ids: string[]) => void;
   replaceTargets: (next: PriceTarget[]) => void;
@@ -71,10 +71,10 @@ export function useUserItems(): UserItems {
       return true;
     },
     targetOf: (id) => targets.find((t) => t.itemId === id),
-    setTarget: (id, price) => {
+    setTarget: (id, price, region) => {
       const exists = targets.some((t) => t.itemId === id);
       if (!exists && targets.length >= MAX_TARGETS) return false;
-      const t: PriceTarget = { itemId: id, price: Math.round(price), createdAt: new Date().toISOString(), alerted: false };
+      const t: PriceTarget = { itemId: id, price: Math.round(price), region, createdAt: new Date().toISOString(), alerted: false };
       saveTargets(exists ? targets.map((x) => (x.itemId === id ? t : x)) : [...targets, t]);
       return true;
     },

@@ -15,13 +15,17 @@
       "code": "1101",
       "name": "서울",
       "group": "capital",
-      "sido": "서울"
+      "sido": "서울",
+      "lat": 37.5665,
+      "lng": 126.978
     },
     {
       "code": "2300",
       "name": "인천",
       "group": "capital",
-      "sido": "인천"
+      "sido": "인천",
+      "lat": 37.4563,
+      "lng": 126.7052
     },
     {
       "code": "3100",
@@ -33,31 +37,41 @@
       "code": "3111",
       "name": "수원",
       "group": "capital",
-      "sido": "경기"
+      "sido": "경기",
+      "lat": 37.2636,
+      "lng": 127.0286
     },
     {
       "code": "3112",
       "name": "성남",
       "group": "capital",
-      "sido": "경기"
+      "sido": "경기",
+      "lat": 37.42,
+      "lng": 127.1267
     },
     {
       "code": "3113",
       "name": "의정부",
       "group": "capital",
-      "sido": "경기"
+      "sido": "경기",
+      "lat": 37.7381,
+      "lng": 127.0337
     },
     {
       "code": "3138",
       "name": "고양",
       "group": "capital",
-      "sido": "경기"
+      "sido": "경기",
+      "lat": 37.6584,
+      "lng": 126.832
     },
     {
       "code": "3145",
       "name": "용인",
       "group": "capital",
-      "sido": "경기"
+      "sido": "경기",
+      "lat": 37.2411,
+      "lng": 127.1776
     },
     {
       "code": "3201",
@@ -69,25 +83,33 @@
       "code": "3211",
       "name": "춘천",
       "group": "gangwon",
-      "sido": "강원"
+      "sido": "강원",
+      "lat": 37.8813,
+      "lng": 127.7298
     },
     {
       "code": "3214",
       "name": "강릉",
       "group": "gangwon",
-      "sido": "강원"
+      "sido": "강원",
+      "lat": 37.7519,
+      "lng": 128.8761
     },
     {
       "code": "2501",
       "name": "대전",
       "group": "chungcheong",
-      "sido": "대전"
+      "sido": "대전",
+      "lat": 36.3504,
+      "lng": 127.3845
     },
     {
       "code": "2701",
       "name": "세종",
       "group": "chungcheong",
-      "sido": "세종"
+      "sido": "세종",
+      "lat": 36.48,
+      "lng": 127.289
     },
     {
       "code": "3300",
@@ -99,13 +121,17 @@
       "code": "3311",
       "name": "청주",
       "group": "chungcheong",
-      "sido": "충북"
+      "sido": "충북",
+      "lat": 36.6424,
+      "lng": 127.489
     },
     {
       "code": "3312",
       "name": "충주",
       "group": "chungcheong",
-      "sido": "충북"
+      "sido": "충북",
+      "lat": 36.991,
+      "lng": 127.9259
     },
     {
       "code": "3400",
@@ -117,13 +143,17 @@
       "code": "3411",
       "name": "천안",
       "group": "chungcheong",
-      "sido": "충남"
+      "sido": "충남",
+      "lat": 36.8151,
+      "lng": 127.1139
     },
     {
       "code": "2401",
       "name": "광주",
       "group": "honam",
-      "sido": "광주"
+      "sido": "광주",
+      "lat": 35.1595,
+      "lng": 126.8526
     },
     {
       "code": "3500",
@@ -135,13 +165,17 @@
       "code": "3511",
       "name": "전주",
       "group": "honam",
-      "sido": "전북"
+      "sido": "전북",
+      "lat": 35.8242,
+      "lng": 127.148
     },
     {
       "code": "3512",
       "name": "군산",
       "group": "honam",
-      "sido": "전북"
+      "sido": "전북",
+      "lat": 35.9676,
+      "lng": 126.7369
     },
     {
       "code": "3600",
@@ -153,19 +187,25 @@
       "code": "3611",
       "name": "목포",
       "group": "honam",
-      "sido": "전남"
+      "sido": "전남",
+      "lat": 34.8118,
+      "lng": 126.3922
     },
     {
       "code": "3613",
       "name": "순천",
       "group": "honam",
-      "sido": "전남"
+      "sido": "전남",
+      "lat": 34.9506,
+      "lng": 127.4872
     },
     {
       "code": "2200",
       "name": "대구",
       "group": "daegyeong",
-      "sido": "대구"
+      "sido": "대구",
+      "lat": 35.8714,
+      "lng": 128.6014
     },
     {
       "code": "3700",
@@ -177,25 +217,33 @@
       "code": "3711",
       "name": "포항",
       "group": "daegyeong",
-      "sido": "경북"
+      "sido": "경북",
+      "lat": 36.019,
+      "lng": 129.3435
     },
     {
       "code": "3714",
       "name": "안동",
       "group": "daegyeong",
-      "sido": "경북"
+      "sido": "경북",
+      "lat": 36.5684,
+      "lng": 128.7294
     },
     {
       "code": "2100",
       "name": "부산",
       "group": "dongnam",
-      "sido": "부산"
+      "sido": "부산",
+      "lat": 35.1796,
+      "lng": 129.0756
     },
     {
       "code": "2601",
       "name": "울산",
       "group": "dongnam",
-      "sido": "울산"
+      "sido": "울산",
+      "lat": 35.5384,
+      "lng": 129.3114
     },
     {
       "code": "3800",
@@ -207,25 +255,33 @@
       "code": "3811",
       "name": "마산",
       "group": "dongnam",
-      "sido": "경남"
+      "sido": "경남",
+      "lat": 35.198,
+      "lng": 128.567
     },
     {
       "code": "3814",
       "name": "창원",
       "group": "dongnam",
-      "sido": "경남"
+      "sido": "경남",
+      "lat": 35.2281,
+      "lng": 128.6811
     },
     {
       "code": "3818",
       "name": "김해",
       "group": "dongnam",
-      "sido": "경남"
+      "sido": "경남",
+      "lat": 35.2285,
+      "lng": 128.8894
     },
     {
       "code": "3911",
       "name": "제주",
       "group": "jeju",
-      "sido": "제주"
+      "sido": "제주",
+      "lat": 33.4996,
+      "lng": 126.5312
     },
     {
       "code": "9998",
@@ -253,5 +309,6 @@
     "경남",
     "제주",
     "온라인"
-  ]
+  ],
+  "_comment_coords": "lat/lng: 우리 동네를 위치로 찾을 때 쓰는 시청(구청) 대략 좌표. 시·도 단위 코드와 온라인은 좌표 없음."
 }

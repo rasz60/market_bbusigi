@@ -24,6 +24,18 @@ export function nearbyRegions(code: string): string[] {
   return REGIONS.filter((r) => r.group === group).map((r) => r.code);
 }
 
+/** 지역의 해당 품목 최근 조사 가격 (가장 마지막으로 값이 있는 날) */
+export function latestPrice(data: PriceData, region: string, itemId: string): number | null {
+  const arr = data.series[region]?.[itemId];
+  if (!arr) return null;
+  for (let i = arr.length - 1; i >= 0; i--) if (arr[i] !== null) return arr[i];
+  return null;
+}
+
+/** ‘서울’, ‘경기 수원’처럼 시·도를 붙인 이름 */
+export const regionFullName = (code: string) =>
+  sidoOf(code) === regionName(code) ? regionName(code) : `${sidoOf(code)} ${regionName(code)}`;
+
 /** 최근 소매 조사 자료가 하나도 없는 지역 코드 */
 export function regionsWithoutData(data: PriceData | null): Set<string> {
   if (!data) return new Set();
@@ -46,7 +58,8 @@ export function sanitizePrefs(raw: unknown): Prefs | null {
   const categories = (p.categories ?? []).filter((c) => CATEGORIES.some((x) => x.code === c));
   if (categories.length === 0) return null;
   const mode = p.mode === 'nearby' || p.mode === 'lowest' ? p.mode : 'region';
-  return { region: p.region, categories, mode };
+  const home = p.home && REGIONS.some((r) => r.code === p.home) ? p.home : undefined;
+  return { region: p.region, categories, mode, home, compareHome: !!home && !!p.compareHome };
 }
 
 export async function loadPriceData(): Promise<PriceData> {

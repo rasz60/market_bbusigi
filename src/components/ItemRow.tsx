@@ -1,4 +1,5 @@
 import { Sparkline } from './Charts';
+import { HomeDiffInline } from './HomeFields';
 import type { ItemStat } from '../lib/compute';
 import { categoryOf, regionName } from '../lib/data';
 import { arrow, pct, trendClass, won } from '../lib/format';
@@ -20,7 +21,7 @@ export function PriceRow({ stat, mode, onClick }: { stat: ItemStat; mode: ViewMo
         <span className="row-name">{stat.item.name}</span>
         <span className="row-unit">{unitLine(stat, mode)}</span>
       </span>
-      <span className="row-price">{won(stat.latest)}</span>
+      <span className="row-price">{won(stat.latest)}<HomeDiffInline stat={stat} /></span>
       <span className={`row-chg ${trendClass(stat.change)}`}>{pct(stat.change)} {arrow(stat.change)}</span>
     </button>
   );
@@ -44,6 +45,7 @@ export function ItemRow({ stat, mode, favorite, onClick }: { stat: ItemStat; mod
       <span className="price">
         <span className="now">{won(stat.latest)}</span>
         <span className={`chg ${trendClass(change)}`}>{pct(change)} {arrow(change)}</span>
+        <HomeDiffInline stat={stat} />
       </span>
     </button>
   );

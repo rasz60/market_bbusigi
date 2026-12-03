@@ -4,6 +4,7 @@ import { LineChart } from '../components/Charts';
 import { scopeLabel } from '../components/Common';
 import { Icon } from '../components/Icon';
 import { FavoriteButton, TargetEditor } from '../components/UserItems';
+import { HomeDiffDetail } from '../components/HomeFields';
 import { AD_CONFIG } from '../config/ads';
 import type { PriceTarget } from '../lib/targets';
 import type { ItemStat } from '../lib/compute';
@@ -18,7 +19,7 @@ export function ItemDetail({ data, prefs, stat, favorite, onToggleFavorite, targ
   favorite: boolean;
   onToggleFavorite: () => void;
   target: PriceTarget | undefined;
-  onSaveTarget: (price: number) => boolean;
+  onSaveTarget: (price: number, region: string) => boolean;
   onRemoveTarget: () => void;
   onClose: () => void;
 }) {
@@ -63,6 +64,7 @@ export function ItemDetail({ data, prefs, stat, favorite, onToggleFavorite, targ
             {prefs.mode === 'lowest' && stat.latestRegion && ` · 최저가 지역 ${regionName(stat.latestRegion)}`}
           </small>
         </div>
+        <HomeDiffDetail stat={stat} />
 
         <section className="card">
           <h2 className="card-title">최근 가격 (원)</h2>
@@ -79,7 +81,7 @@ export function ItemDetail({ data, prefs, stat, favorite, onToggleFavorite, targ
           </div>
         </section>
 
-        <TargetEditor stat={stat} target={target} onSave={onSaveTarget} onRemove={onRemoveTarget} />
+        <TargetEditor data={data} stat={stat} target={target} defaultRegion={prefs.region} onSave={onSaveTarget} onRemove={onRemoveTarget} />
 
         <AdBanner adGroupId={AD_CONFIG.banner.itemDetail} label="품목 상세 배너" />
 

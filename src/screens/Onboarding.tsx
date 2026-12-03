@@ -2,9 +2,11 @@ import { useState } from 'react';
 import { BRAND } from '../config/brand';
 import { Icon, type IconName } from '../components/Icon';
 import { CategoryPicker, ModePicker, RegionPicker } from '../components/PrefsFields';
+import { HomeLocator } from '../components/HomeFields';
 import type { Prefs } from '../lib/types';
 
 const STEPS = [
+  { title: '우리 동네는\n어디세요?', sub: '우리 동네와 가격을 비교할 때 써요. 건너뛰어도 앱을 사용할 수 있어요.' },
   { title: '어느 지역의 물가가\n궁금하세요?', sub: '관심 있는 지역을 선택해 주세요.' },
   { title: '어떤 품목을\n자주 구매하세요?', sub: '관심 있는 품목을 모두 선택해 주세요.' },
   { title: '어떤 가격 정보를\n볼까요?', sub: '원하는 가격 비교 기준을 선택해 주세요.' },
@@ -17,7 +19,7 @@ const FEATURES: { icon: IconName; label: string }[] = [
 ];
 
 /** 첫 실행에만 보여요. 완료하면 설정이 저장되고, 다음부터는 바로 홈으로 들어가요. */
-export function Onboarding({ onDone, noData }: { onDone: (p: Prefs) => void; noData?: Set<string> }) {
+export function Onboarding({ onDone, noData = new Set() }: { onDone: (p: Prefs) => void; noData?: Set<string> }) {
   const [step, setStep] = useState(-1); // -1: 시작 화면
   const [prefs, setPrefs] = useState<Prefs>({ region: '', categories: ['200', '400', '500'], mode: 'region' });
 
@@ -48,8 +50,14 @@ export function Onboarding({ onDone, noData }: { onDone: (p: Prefs) => void; noD
     );
   }
 
-  const canNext = step === 0 ? !!prefs.region : step === 1 ? prefs.categories.length > 0 : true;
-  const next = () => (step < STEPS.length - 1 ? setStep(step + 1) : onDone(prefs));
+  // 0: 우리 동네(선택) → 1: 관심 지역 → 2: 품목 → 3: 기준
+  const canNext = step === 1 ? !!prefs.region : step === 2 ? prefs.categories.length > 0 : true;
+  const next = () => {
+    // 우리 동네를 정했으면 관심 지역의 처음 값으로 써요.
+    if (step === 0 && prefs.home && !prefs.region) setPrefs({ ...prefs, region: prefs.home });
+    if (step < STEPS.length - 1) setStep(step + 1);
+    else onDone(prefs);
+  };
 
   return (
     <div className="onboarding">
@@ -62,14 +70,15 @@ export function Onboarding({ onDone, noData }: { onDone: (p: Prefs) => void; noD
       <p className="ob-sub">{STEPS[step].sub}</p>
 
       <div className="ob-body">
-        {step === 0 && <RegionPicker value={prefs.region} noData={noData} onChange={(region) => setPrefs({ ...prefs, region })} />}
-        {step === 1 && <CategoryPicker value={prefs.categories} onChange={(categories) => setPrefs({ ...prefs, categories })} />}
-        {step === 2 && <ModePicker prefs={prefs} onChange={(mode) => setPrefs({ ...prefs, mode })} />}
+        {step === 0 && <HomeLocator value={prefs.home} noData={noData} onChange={(home) => setPrefs({ ...prefs, home })} />}
+        {step === 1 && <RegionPicker value={prefs.region} noData={noData} onChange={(region) => setPrefs({ ...prefs, region })} />}
+        {step === 2 && <CategoryPicker value={prefs.categories} onChange={(categories) => setPrefs({ ...prefs, categories })} />}
+        {step === 3 && <ModePicker prefs={prefs} onChange={(mode) => setPrefs({ ...prefs, mode })} />}
       </div>
 
       <div className="cta-bar">
         <button className="cta" disabled={!canNext} onClick={next}>
-          {step < STEPS.length - 1 ? '다음' : '물가 정보 확인하기'} <Icon name="right" size={18} />
+          {step === 0 && !prefs.home ? '건너뛰기' : step < STEPS.length - 1 ? '다음' : '물가 정보 확인하기'} <Icon name="right" size={18} />
         </button>
       </div>
     </div>

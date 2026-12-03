@@ -17,7 +17,7 @@ export function Home({ data, prefs, onOpenItem, onGo, favoriteStats, targetHits,
   onOpenItem: (s: ItemStat) => void;
   onGo: (tab: 'trend' | 'region' | 'settings') => void;
   favoriteStats: ItemStat[];
-  targetHits: { stat: ItemStat; target: PriceTarget }[];
+  targetHits: { stat: ItemStat; target: PriceTarget; price: number | null }[];
   onAckTargets: () => void;
   onSwitchMode: (mode: ViewMode) => void;
 }) {

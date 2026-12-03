@@ -7,7 +7,9 @@ import { itemStat, type ItemStat } from './lib/compute';
 import { isReached, resetRisen } from './lib/targets';
 import { useUserItems } from './lib/useUserItems';
 import { FAVORITE_LIMIT_MSG, useToast } from './components/UserItems';
-import { loadPriceData, regionsWithoutData, sanitizePrefs } from './lib/data';
+import { latestPrice, loadPriceData, regionsWithoutData, sanitizePrefs } from './lib/data';
+import { HomeCompareContext, type HomeCompare } from './components/HomeFields';
+import type { PriceTarget } from './lib/targets';
 import { appStorage } from './lib/storage';
 import type { PriceData, Prefs } from './lib/types';
 import { Home } from './screens/Home';
@@ -41,16 +43,35 @@ export default function App() {
     return m;
   }, [data, prefs]);
 
-  // 희망가 위로 다시 올라간 품목은 알림 상태를 초기화해요 (다시 내려오면 또 알려줘요).
-  useEffect(() => {
-    if (!user.ready || statMap.size === 0) return;
-    const next = resetRisen(user.targets, (id) => statMap.get(id));
-    if (next !== user.targets) user.replaceTargets(next);
-  }, [user.ready, statMap]); // eslint-disable-line react-hooks/exhaustive-deps
+  // 희망가는 저장한 지역의 최근 조사 가격과 비교해요.
+  const targetPrice = (t: PriceTarget) => (data ? latestPrice(data, t.region, t.itemId) : null);
 
-  const targetHits = user.targets
-    .filter((t) => !t.alerted && isReached(t, statMap.get(t.itemId)))
-    .map((t) => ({ target: t, stat: statMap.get(t.itemId)! }));
+  useEffect(() => {
+    if (!user.ready || !data || !prefs) return;
+    // 지역 없이 저장된 예전 희망가는 관심 지역으로 채워요.
+    let next = user.targets.some((t) => !t.region)
+      ? user.targets.map((t) => (t.region ? t : { ...t, region: prefs.region }))
+      : user.targets;
+    // 희망가 위로 다시 올라간 품목은 알림 상태를 초기화해요 (다시 내려오면 또 알려줘요).
+    next = resetRisen(next, (t) => latestPrice(data, t.region, t.itemId));
+    if (next !== user.targets) user.replaceTargets(next);
+  }, [user.ready, data, prefs?.region]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const targetRows = user.targets
+    .filter((t) => statMap.has(t.itemId))
+    .map((t) => {
+      const price = targetPrice(t);
+      return { target: t, stat: statMap.get(t.itemId)!, price, reached: isReached(t, price) };
+    });
+  const targetHits = targetRows.filter((r) => r.reached && !r.target.alerted);
+
+  // 우리 동네 비교: 켜져 있고, 관심 지역 기준과 우리 동네가 실제로 다를 때만 보여줘요.
+  const homeCompare = useMemo<HomeCompare | null>(() => {
+    if (!data || !prefs?.home || !prefs.compareHome) return null;
+    if (prefs.mode === 'region' && prefs.region === prefs.home) return null;
+    const home = prefs.home;
+    return { home, priceOf: (id) => latestPrice(data, home, id) };
+  }, [data, prefs]);
   const noData = useMemo(() => regionsWithoutData(data), [data]);
   const favoriteStats = user.favorites.map((id) => statMap.get(id)).filter((s): s is ItemStat => !!s);
   const toggleFavorite = (id: string) => {
@@ -105,6 +126,7 @@ export default function App() {
 
   if (detail) {
     return (
+      <HomeCompareContext.Provider value={homeCompare}>
       <div className="app">
         <DataStatusBanner data={data} />
         <ItemDetail
@@ -114,16 +136,18 @@ export default function App() {
           favorite={user.isFavorite(detail.item.id)}
           onToggleFavorite={() => toggleFavorite(detail.item.id)}
           target={user.targetOf(detail.item.id)}
-          onSaveTarget={(price) => user.setTarget(detail.item.id, price)}
+          onSaveTarget={(price, region) => user.setTarget(detail.item.id, price, region)}
           onRemoveTarget={() => user.removeTarget(detail.item.id)}
           onClose={() => setDetail(null)}
         />
         {toast}
       </div>
+      </HomeCompareContext.Provider>
     );
   }
 
   return (
+    <HomeCompareContext.Provider value={homeCompare}>
     <div className="app">
       <DataStatusBanner data={data} />
       <AppHeader prefs={prefs} onRegionClick={() => setTab('settings')} onSettingsClick={() => setTab('settings')} />
@@ -151,9 +175,7 @@ export default function App() {
             onChange={savePrefs}
             noData={noData}
             favoriteStats={favoriteStats}
-            targetRows={user.targets
-              .map((t) => ({ target: t, stat: statMap.get(t.itemId)!, reached: isReached(t, statMap.get(t.itemId)) }))
-              .filter((r) => r.stat)}
+            targetRows={targetRows}
             onOpenItem={openItem}
             onRemoveFavorite={(id) => user.toggleFavorite(id)}
             onRemoveTarget={user.removeTarget}
@@ -163,5 +185,6 @@ export default function App() {
       <BottomNav tab={tab} onChange={setTab} />
       {toast}
     </div>
+    </HomeCompareContext.Provider>
   );
 }

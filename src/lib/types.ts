@@ -26,7 +26,12 @@ export interface PriceData {
 export type ViewMode = 'region' | 'nearby' | 'lowest';
 
 export interface Prefs {
+  /** 관심 지역: 가격을 조회하는 기준 */
   region: string;
   categories: string[];
   mode: ViewMode;
+  /** 우리 동네: 위치나 직접 선택으로 정한, 데이터가 있는 지역 코드. 없으면 비교 기능을 쓸 수 없어요. */
+  home?: string;
+  /** 가격 정보에 우리 동네와의 차이를 보여줄지 */
+  compareHome?: boolean;
 }

@@ -2,6 +2,7 @@ import { BRAND } from '../config/brand';
 import { DataNotice, MODE_LABEL } from '../components/Common';
 import { Icon } from '../components/Icon';
 import { MyItemsCard } from '../components/UserItems';
+import { HomeLocator, Switch } from '../components/HomeFields';
 import type { ItemStat } from '../lib/compute';
 import type { PriceTarget } from '../lib/targets';
 import { CategoryPicker, ModePicker, RegionPicker } from '../components/PrefsFields';
@@ -14,7 +15,7 @@ export function Settings({ data, prefs, onChange, noData, favoriteStats, targetR
   onChange: (p: Prefs) => void;
   noData: Set<string>;
   favoriteStats: ItemStat[];
-  targetRows: { stat: ItemStat; target: PriceTarget; reached: boolean }[];
+  targetRows: { stat: ItemStat; target: PriceTarget; price: number | null; reached: boolean }[];
   onOpenItem: (s: ItemStat) => void;
   onRemoveFavorite: (id: string) => void;
   onRemoveTarget: (id: string) => void;
@@ -27,6 +28,7 @@ export function Settings({ data, prefs, onChange, noData, favoriteStats, targetR
         <div><small>관심 지역</small><b>{regionName(prefs.region)}</b></div>
         <div><small>관심 품목</small><b>{prefs.categories.map((c) => categoryOf(c)?.name).join('·')}</b></div>
         <div><small>가격 기준</small><b>{MODE_LABEL[prefs.mode]}</b></div>
+        <div><small>우리 동네</small><b>{prefs.home ? regionName(prefs.home) : '미설정'}</b></div>
         <p className="saved-note"><Icon name="check" size={14} stroke={3} /> 바꾸면 바로 저장되고 모든 화면에 반영돼요. 설정은 이 기기에 저장돼요.</p>
       </section>
 
@@ -41,6 +43,33 @@ export function Settings({ data, prefs, onChange, noData, favoriteStats, targetR
       <section className="card">
         <h2 className="card-title">관심 지역</h2>
         <RegionPicker value={prefs.region} noData={noData} onChange={(region) => onChange({ ...prefs, region })} />
+      </section>
+
+      <section className="card">
+        <h2 className="card-title">우리 동네</h2>
+        <HomeLocator
+          value={prefs.home}
+          noData={noData}
+          onChange={(home) => onChange({ ...prefs, home, compareHome: home ? prefs.compareHome : false })}
+        />
+        <div className="switch-row">
+          <span>
+            <b>우리 동네와 비교하기</b>
+            <small>
+              {!prefs.home
+                ? '우리 동네를 설정해야 사용할 수 있어요.'
+                : prefs.mode === 'region' && prefs.region === prefs.home
+                  ? '관심 지역이 우리 동네와 같아서, 관심 지역이나 가격 기준을 바꾸면 차이가 보여요.'
+                  : '가격 옆에 우리 동네 최근 조사 가격과의 차이를 보여드려요.'}
+            </small>
+          </span>
+          <Switch
+            label="우리 동네와 비교하기"
+            on={!!prefs.compareHome && !!prefs.home}
+            disabled={!prefs.home}
+            onChange={(compareHome) => onChange({ ...prefs, compareHome })}
+          />
+        </div>
       </section>
 
       <section className="card">

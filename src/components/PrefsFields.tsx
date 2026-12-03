@@ -6,16 +6,23 @@ import { Icon, type IconName } from './Icon';
 
 /** 1단계 시·도 → 2단계 시·군·구. 검색하면 바로 고를 수 있어요. API가 제공하는 조사 지역만 보여줘요. */
 /** noData: 최근 소매 조사 자료가 없는 지역 코드 (데이터를 불러온 뒤에만 알 수 있어요) */
-export function RegionPicker({ value, onChange, noData }: { value: string; onChange: (code: string) => void; noData?: Set<string> }) {
+export function RegionPicker({ value, onChange, noData, hide }: {
+  value: string;
+  onChange: (code: string) => void;
+  noData?: Set<string>;
+  /** 아예 고를 수 없게 숨길 지역 코드 */
+  hide?: Set<string>;
+}) {
+  const regionsIn = (s: string) => regionsInSido(s).filter((r) => !hide?.has(r.code));
   const [sido, setSido] = useState(() => sidoOf(value) || '');
   const [q, setQ] = useState('');
   const results = useMemo(
-    () => (q.trim() ? REGIONS.filter((r) => r.name.includes(q.trim()) || r.sido.includes(q.trim())) : []),
-    [q],
+    () => (q.trim() ? REGIONS.filter((r) => !hide?.has(r.code) && (r.name.includes(q.trim()) || r.sido.includes(q.trim()))) : []),
+    [q, hide],
   );
   const pickSido = (s: string) => {
     setSido(s);
-    const list = regionsInSido(s);
+    const list = regionsIn(s);
     // 시·군·구가 하나뿐인 시·도(서울 등)는 바로 선택해요.
     if (list.length === 1) onChange(list[0].code);
   };
@@ -42,15 +49,15 @@ export function RegionPicker({ value, onChange, noData }: { value: string; onCha
         <>
           <div className="field-label">시·도</div>
           <div className="chip-grid">
-            {SIDO_ORDER.map((s) => (
+            {SIDO_ORDER.filter((s) => regionsIn(s).length > 0).map((s) => (
               <button key={s} className={`chip ${sido === s ? 'on' : ''}`} onClick={() => pickSido(s)}>{s}</button>
             ))}
           </div>
-          {sido && regionsInSido(sido).length > 1 && (
+          {sido && regionsIn(sido).length > 1 && (
             <>
               <div className="field-label">시·군·구</div>
               <div className="chip-grid">
-                {regionsInSido(sido).map((r) => (
+                {regionsIn(sido).map((r) => (
                   <button key={r.code} className={`chip ${value === r.code ? 'on' : ''} ${noData?.has(r.code) ? 'dim' : ''}`} onClick={() => onChange(r.code)}>{r.name}</button>
                 ))}
               </div>
