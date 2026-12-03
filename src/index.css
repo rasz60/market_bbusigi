@@ -408,3 +408,10 @@ body { max-width: 480px; margin: 0 auto; background: var(--bg); }
 .sheet-foot { display: flex; gap: 8px; padding: 12px 0 calc(16px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
 @keyframes sheet-fade { from { opacity: 0; } }
 @keyframes sheet-up { from { transform: translateY(40px); opacity: .6; } }
+
+/* ---------- 헤더: 우리 동네 칩 (관심 지역 칩보다 보조) ---------- */
+.brand { min-width: 0; }
+.brand span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.header-actions { flex-shrink: 0; }
+.home-chip { display: inline-flex; align-items: center; gap: 3px; background: #f2faf6; border: 1px solid #c6ecd9; border-radius: 16px; padding: 6px 10px; font-size: 12px; font-weight: 600; color: #12a26b; white-space: nowrap; }
+.scope-chip { white-space: nowrap; }

@@ -23,9 +23,10 @@ export function scopeDescription(prefs: Prefs) {
   return `${regionName(prefs.region)} 조사 가격`;
 }
 
-export function AppHeader({ prefs, onRegionClick, onSettingsClick }: {
+export function AppHeader({ prefs, onRegionClick, onHomeClick, onSettingsClick }: {
   prefs: Prefs;
   onRegionClick: () => void;
+  onHomeClick: () => void;
   onSettingsClick: () => void;
 }) {
   return (
@@ -35,9 +36,14 @@ export function AppHeader({ prefs, onRegionClick, onSettingsClick }: {
         <span>{BRAND.appName}</span>
       </div>
       <div className="header-actions">
-        <button className="scope-chip" onClick={onRegionClick}>
+        <button className="scope-chip" onClick={onRegionClick} aria-label={`관심 지역 기준: ${scopeLabel(prefs)}. 바꾸기`}>
           {scopeLabel(prefs)} <Icon name="down" size={14} />
         </button>
+        {prefs.home && (
+          <button className="home-chip" onClick={onHomeClick} aria-label={`우리 동네: ${regionName(prefs.home)}`}>
+            <Icon name="home" size={13} stroke={2.4} /> {regionName(prefs.home)}
+          </button>
+        )}
         <button className="icon-btn" onClick={onSettingsClick} aria-label="설정">
           <Icon name="gear" size={20} />
         </button>

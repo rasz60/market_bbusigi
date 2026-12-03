@@ -168,7 +168,7 @@ export default function App() {
     <HomeCompareContext.Provider value={homeCompare}>
     <div className="app">
       <DataStatusBanner data={data} />
-      <AppHeader prefs={prefs} onRegionClick={() => setEditingPrefs(true)} onSettingsClick={() => goTab('settings')} />
+      <AppHeader prefs={prefs} onRegionClick={() => setEditingPrefs(true)} onHomeClick={() => goTab('settings')} onSettingsClick={() => goTab('settings')} />
       <main>
         {tab === 'home' && (
           <Home
