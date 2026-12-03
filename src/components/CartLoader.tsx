@@ -1,15 +1,35 @@
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { BRAND } from '../config/brand';
 
-/** 로고의 카트에 물건이 하나씩 떨어져 쌓이는 로딩 이미지 */
-export function CartLoader({ size = 96 }: { size?: number }) {
+/**
+ * 로고의 카트에 물건(상자 → 사과 → 배추)이 하나씩 떨어져 쌓이는 그림
+ * - tone="brand": 로고처럼 파란 바탕 + 흰 카트 (로딩 화면)
+ * - tone="plain": 바탕 없이 파란 카트 (홈·시작 화면 그림)
+ * - loop=false면 한 번 채워진 뒤 그대로 멈춰요.
+ */
+export function CartGraphic({ size = 96, tone = 'brand', loop = true, startDelay = 0, className = '' }: {
+  size?: number;
+  tone?: 'brand' | 'plain';
+  loop?: boolean;
+  /** loop=false일 때 첫 물건이 떨어지기 시작하는 시간(초). 전환 로딩이 걷힌 뒤 보이도록 조절해요. */
+  startDelay?: number;
+  className?: string;
+}) {
+  const line = tone === 'brand' ? '#fff' : 'var(--primary)';
   return (
-    <svg className="cart-loader" width={size} height={size} viewBox="0 0 64 64" aria-hidden>
-      <rect width="64" height="64" rx="16" fill="var(--primary)" />
-      <path d="M14 20h6l5 22h20l5-15H23" fill="none" stroke="#fff" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx="27" cy="49" r="3.5" fill="#fff" />
-      <circle cx="43" cy="49" r="3.5" fill="#fff" />
-      {/* 쌓이는 물건: 상자 → 사과 → 배추 순서로 떨어져 카트 바닥(y≈39.7) 위에 쌓여요 */}
+    <svg
+      className={`cart-graphic ${loop ? 'loop' : 'once'} ${className}`}
+      style={{ '--start': `${startDelay}s` } as CSSProperties}
+      width={size}
+      height={size}
+      viewBox="0 0 64 64"
+      aria-hidden
+    >
+      {tone === 'brand' && <rect width="64" height="64" rx="16" fill="var(--primary)" />}
+      <path d="M14 20h6l5 22h20l5-15H23" fill="none" stroke={line} strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="27" cy="49" r="3.5" fill={line} />
+      <circle cx="43" cy="49" r="3.5" fill={line} />
+      {/* 카트 바닥(y≈39.7) 위에 쌓여요 */}
       <g className="drop d1"><rect x="25.5" y="30.5" width="10" height="9.2" rx="2" fill="#ffc342" stroke="#e8a91d" strokeWidth=".8" /></g>
       <g className="drop d2">
         <circle cx="41.2" cy="35" r="4.7" fill="#ff6b6b" />
@@ -22,6 +42,9 @@ export function CartLoader({ size = 96 }: { size?: number }) {
     </svg>
   );
 }
+
+/** 로딩 화면용: 파란 로고 카트에 물건이 계속 쌓였다 비워져요 */
+export const CartLoader = ({ size = 96 }: { size?: number }) => <CartGraphic size={size} className="cart-loader" />;
 
 /** 화면 전체를 덮는 로딩 화면 */
 export function PageLoader({ leaving = false }: { leaving?: boolean }) {

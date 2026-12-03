@@ -95,7 +95,7 @@ body { max-width: 480px; margin: 0 auto; background: var(--bg); }
 .hero-value { font-size: 36px; font-weight: 800; letter-spacing: -0.02em; margin-top: 2px; }
 .hero-arrow { font-size: 24px; }
 .hero-meta { font-size: 13px; color: var(--text-3); margin-top: 2px; }
-.hero-art { position: absolute; right: 14px; bottom: 10px; font-size: 64px; opacity: .9; }
+.hero-art { position: absolute; right: 10px; bottom: 6px; opacity: .95; }
 
 .cat-row { display: grid; gap: 8px; margin-top: 12px; grid-auto-flow: column; grid-auto-columns: calc((100% - 16px) / 3); overflow-x: auto; scrollbar-width: none; }
 .cat-row::-webkit-scrollbar { display: none; }
@@ -193,7 +193,7 @@ body { max-width: 480px; margin: 0 auto; background: var(--bg); }
 .welcome-brand { display: flex; align-items: center; gap: 10px; font-size: 26px; font-weight: 800; }
 .welcome-brand img { border-radius: 12px; }
 .welcome-copy { font-size: 17px; color: var(--text-2); line-height: 1.5; margin-top: 14px; }
-.welcome-art { font-size: 112px; margin: 28px 0 20px; }
+.welcome-art { margin: 24px 0 16px; display: flex; justify-content: center; }
 .feature-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; }
 .feature { background: var(--card); border-radius: var(--radius); padding: 16px 6px; display: flex; flex-direction: column; align-items: center; gap: 8px; color: var(--primary); }
 .feature span { font-size: 13px; font-weight: 600; color: var(--text); white-space: pre-line; line-height: 1.35; }
@@ -376,9 +376,21 @@ body { max-width: 480px; margin: 0 auto; background: var(--bg); }
 @keyframes loader-out { to { opacity: 0; } }
 
 /* 물건 3개가 0.12초 간격으로 떨어져 쌓이고, 1.4초마다 다시 시작해요. 0.5초 안에 셋 다 쌓여요. */
-.cart-loader .drop { animation: cart-drop 1.4s cubic-bezier(.3,.8,.4,1) infinite both; }
-.cart-loader .d2 { animation-delay: .12s; }
-.cart-loader .d3 { animation-delay: .24s; }
+.cart-graphic.loop .drop { animation: cart-drop 1.4s cubic-bezier(.3,.8,.4,1) infinite both; }
+.cart-graphic.loop .d2 { animation-delay: .12s; }
+.cart-graphic.loop .d3 { animation-delay: .24s; }
+/* 한 번만: 하나씩 떨어져 채워진 뒤 그대로 있어요 */
+.cart-graphic.once .drop { animation: cart-drop-once .55s cubic-bezier(.3,.8,.4,1) both; }
+.cart-graphic.once .d1 { animation-delay: var(--start, 0s); }
+.cart-graphic.once .d2 { animation-delay: calc(var(--start, 0s) + .35s); }
+.cart-graphic.once .d3 { animation-delay: calc(var(--start, 0s) + .7s); }
+@keyframes cart-drop-once {
+  0%   { transform: translateY(-26px); opacity: 0; }
+  30%  { opacity: 1; }
+  65%  { transform: translateY(0); }
+  80%  { transform: translateY(-2px); }
+  100% { transform: translateY(0); opacity: 1; }
+}
 @keyframes cart-drop {
   0%   { transform: translateY(-30px); opacity: 0; }
   8%   { opacity: 1; }
@@ -390,7 +402,7 @@ body { max-width: 480px; margin: 0 auto; background: var(--bg); }
 }
 .cart-loader { filter: drop-shadow(0 6px 14px rgba(49, 130, 246, .28)); }
 @media (prefers-reduced-motion: reduce) {
-  .cart-loader .drop { animation: none; }
+  .cart-graphic .drop { animation: none !important; }
 }
 
 /* ---------- 관심 설정 변경 팝업 ---------- */

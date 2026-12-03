@@ -3,7 +3,7 @@ import { BRAND } from '../config/brand';
 import { Icon, type IconName } from '../components/Icon';
 import { CategoryPicker, ModePicker, RegionPicker } from '../components/PrefsFields';
 import { HomeLocator } from '../components/HomeFields';
-import { useNavigate } from '../components/CartLoader';
+import { CartGraphic, useNavigate } from '../components/CartLoader';
 import type { Prefs } from '../lib/types';
 
 const STEPS = [
@@ -35,7 +35,7 @@ export function Onboarding({ onDone, noData = new Set() }: { onDone: (p: Prefs) 
             <span>{BRAND.appName}</span>
           </div>
           <p className="welcome-copy">이번 주 장보기 물가,<br />지금 바로 확인해 보세요!</p>
-          <div className="welcome-art" aria-hidden>🧺</div>
+          <div className="welcome-art"><CartGraphic size={136} tone="plain" loop={false} startDelay={0.25} /></div>
           <div className="feature-row">
             {FEATURES.map((f) => (
               <div key={f.label} className="feature">

@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { AdBanner } from '../components/AdBanner';
+import { CartGraphic } from '../components/CartLoader';
 import { DataNotice, SectionHead, scopeDescription, scopeLabel } from '../components/Common';
 import { Icon } from '../components/Icon';
 import { PriceRow } from '../components/ItemRow';
@@ -59,7 +60,7 @@ export function Home({ data, prefs, onOpenItem, onGo, favoriteStats, targetHits,
         <p className="hero-meta">
           지난주 대비 ({shortDate(win.thisStart)} ~ {shortDate(win.last)} 기준)
         </p>
-        <span className="hero-art" aria-hidden>🧺</span>
+        <CartGraphic className="hero-art" size={84} tone="plain" loop={false} startDelay={0.7} />
       </section>
 
       <section className={`cat-row n${Math.min(cats.length, 3)}`}>
