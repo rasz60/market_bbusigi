@@ -1,0 +1,62 @@
+# 장보기 물가 미니앱 (앱인토스 WebView)
+
+공공데이터포털 「한국농수산식품유통공사 지역별 품목별 도·소매 가격정보」로 이번 주 장바구니 물가를 보여주는 앱인토스 미니앱이에요.
+
+## 바로 실행
+
+```bash
+npm install
+npm run data:mock   # 예시 데이터 생성 (실제 가격 아님)
+npm run dev
+```
+
+## 실제 데이터 수집
+
+```bash
+DATA_GO_KR_KEY=발급받은_인증키 npm run data:collect
+```
+
+- 전체 지역 × 최근 35일 소매가격을 받아 `public/data/prices.json`으로 저장해요.
+- 품목마다 대표 품종·등급 하나를 골라요('상품' 등급 우선).
+- 운영에서는 이 스크립트를 하루 1~2회 예약 실행하고, 결과 파일을 CDN 등에 올린 뒤 `VITE_DATA_URL`로 지정하세요.
+  번들에 넣은 파일은 새로 배포하기 전까지 바뀌지 않아요.
+
+## GitHub Actions 자동 수집·배포
+
+`.github/workflows/deploy.yml`이 main 푸시 때와 매일 2회(한국시간 10:17, 16:17) 실행돼요.
+
+1. 저장소 Settings → Secrets and variables → Actions → New repository secret에 `DATA_GO_KR_KEY`(공공데이터포털 일반 인증키)를 등록해요. 없으면 예시 데이터로 배포돼요.
+2. 수집한 `prices.json`과 웹 화면이 GitHub Pages에 올라가요.
+   - 화면: `https://<계정>.github.io/<저장소>/`
+   - 데이터: `https://<계정>.github.io/<저장소>/data/prices.json` → 미니앱 빌드 때 `VITE_DATA_URL`로 지정하면 매일 갱신된 가격을 읽어요.
+
+## 앱인토스 빌드·배포
+
+```bash
+npm run build:ait   # grocery-price.ait 생성
+npm run deploy      # ait deploy (콘솔 토큰 필요: npx ait token add)
+```
+
+## 바꾸기 쉬운 곳
+
+| 바꿀 것 | 파일 |
+|---|---|
+| 앱 이름·로고·문구 | `src/config/brand.ts`, `public/logo.svg` |
+| 앱인토스 앱 ID | `apps-in-toss.config.ts`의 `appName` |
+| 광고 그룹 ID·노출 빈도 | `src/config/ads.ts` |
+| 지역 목록·주변 지역 묶음 | `src/config/regions.json` (`group`) |
+| 관심 품목 부류·제외 품목 | `src/config/categories.json` |
+| 그래프 색 | `src/config/theme.ts` |
+
+## 광고 배치
+
+| 위치 | 형태 | 이유 |
+|---|---|---|
+| 홈: 부류별 요약 카드 아래 | 배너 | 핵심 요약을 본 직후, 스크롤 흐름 안 |
+| 홈: 관심 품목 목록 아래 | 배너 | 콘텐츠를 다 본 뒤 하단 |
+| 가격 추이: 목록 6번째 다음 | 배너 | 목록 중간 네이티브 배치 |
+| 지역 비교: 순위 6번째 다음 | 배너 | 목록 중간 네이티브 배치 |
+| 품목 상세: 차트 아래 | 배너 | 상세 정보 사이 |
+| 품목 상세 진입 | 전면 | 3번째 열람마다, 최소 90초 간격 |
+
+온보딩·설정 화면에는 광고를 넣지 않았어요. 브라우저에서는 점선 자리표시가 보이고, 토스 앱 안에서는 실제 광고가 붙어요. 광고가 없으면 자리가 접혀요.

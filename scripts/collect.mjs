@@ -1,0 +1,169 @@
+#!/usr/bin/env node
+/**
+ * 공공데이터포털 "한국농수산식품유통공사_지역별 품목별 도,소매 가격정보" API에서
+ * 최근 N일 소매가격을 받아 앱이 읽는 JSON(prices.json)으로 저장해요.
+ *
+ * 사용법:
+ *   DATA_GO_KR_KEY=발급받은_일반인증키 node scripts/collect.mjs [--days 35] [--out public/data/prices.json]
+ *
+ * 인증키는 절대 앱(프론트엔드) 코드에 넣지 마세요. 이 스크립트는 서버/예약 실행 환경에서만 돌려요.
+ */
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const ENDPOINT = 'https://apis.data.go.kr/B552845/perRegion/price';
+const RETAIL = '01'; // 구분코드: 01 소매
+const PREFERRED_GRADE = '04'; // 등급코드: 04 상품
+
+const args = Object.fromEntries(
+  process.argv.slice(2).reduce((acc, cur, i, arr) => {
+    if (cur.startsWith('--')) acc.push([cur.slice(2), arr[i + 1]]);
+    return acc;
+  }, []),
+);
+const DAYS = Number(args.days ?? 35);
+const OUT = resolve(ROOT, args.out ?? 'public/data/prices.json');
+const KEY = process.env.DATA_GO_KR_KEY;
+
+if (!KEY) {
+  console.error('DATA_GO_KR_KEY 환경변수에 공공데이터포털 인증키를 넣어주세요.');
+  process.exit(1);
+}
+
+const { regions } = JSON.parse(await readFile(resolve(ROOT, 'src/config/regions.json'), 'utf8'));
+const { categories, excludeItems } = JSON.parse(
+  await readFile(resolve(ROOT, 'src/config/categories.json'), 'utf8'),
+);
+const categoryCodes = new Set(categories.map((c) => c.code));
+const excluded = new Set(excludeItems);
+
+const ymd = (d) => d.toISOString().slice(0, 10).replaceAll('-', '');
+const iso = (s) => `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}`;
+const toNumber = (v) => {
+  if (v === null || v === undefined || v === '') return null;
+  const n = Number(String(v).replaceAll(',', ''));
+  return Number.isFinite(n) && n > 0 ? n : null;
+};
+
+const end = new Date();
+const start = new Date(end.getTime() - (DAYS - 1) * 86400000);
+
+async function fetchPage(sggCd, pageNo) {
+  const params = new URLSearchParams({
+    serviceKey: KEY,
+    returnType: 'JSON',
+    pageNo: String(pageNo),
+    numOfRows: '1000',
+    'cond[exmn_ymd::GTE]': ymd(start),
+    'cond[exmn_ymd::LTE]': ymd(end),
+    'cond[se_cd::EQ]': RETAIL,
+    'cond[sgg_cd::EQ]': sggCd,
+  });
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      const res = await fetch(`${ENDPOINT}?${params}`);
+      const text = await res.text();
+      if (!res.ok) throw new Error(`HTTP ${res.status}: ${text.slice(0, 200)}`);
+      const json = JSON.parse(text);
+      // 공공데이터포털 응답은 보통 { response: { header, body } } 형태지만, 혹시 몰라 둘 다 처리해요.
+      const root = json.response ?? json;
+      const code = root.header?.resultCode;
+      if (code && code !== '00' && code !== '0') {
+        throw new Error(`API 오류 ${code}: ${root.header?.resultMsg}`);
+      }
+      const body = root.body ?? {};
+      let items = body.items?.item ?? body.items ?? [];
+      if (!Array.isArray(items)) items = [items];
+      return { items, totalCount: Number(body.totalCount ?? items.length) };
+    } catch (err) {
+      if (attempt === 3) throw err;
+      await new Promise((r) => setTimeout(r, 1000 * attempt));
+    }
+  }
+}
+
+async function fetchRegion(sggCd) {
+  const rows = [];
+  let pageNo = 1;
+  for (;;) {
+    const { items, totalCount } = await fetchPage(sggCd, pageNo);
+    rows.push(...items);
+    if (rows.length >= totalCount || items.length === 0) break;
+    pageNo++;
+  }
+  return rows;
+}
+
+const allRows = [];
+for (const r of regions) {
+  process.stdout.write(`${r.name}(${r.code}) 수집 중... `);
+  const rows = await fetchRegion(r.code);
+  console.log(`${rows.length}건`);
+  allRows.push(...rows);
+}
+
+// 품목마다 대표 품종·등급 하나를 고릅니다: '상품' 등급 우선, 그다음 데이터가 가장 많은 조합.
+const combos = new Map(); // item_cd -> Map(comboKey -> {count, row})
+for (const row of allRows) {
+  if (!categoryCodes.has(row.ctgry_cd) || excluded.has(row.item_cd)) continue;
+  if (toNumber(row.exmn_dd_avg_prc) === null) continue;
+  const key = `${row.vrty_cd}|${row.grd_cd}|${row.unit_sz}|${row.unit}`;
+  if (!combos.has(row.item_cd)) combos.set(row.item_cd, new Map());
+  const m = combos.get(row.item_cd);
+  const entry = m.get(key) ?? { count: 0, row };
+  entry.count++;
+  m.set(key, entry);
+}
+
+const items = [];
+const comboOf = new Map();
+for (const [itemCd, m] of combos) {
+  const best = [...m.entries()].sort(([, a], [, b]) => {
+    const ga = a.row.grd_cd === PREFERRED_GRADE ? 1 : 0;
+    const gb = b.row.grd_cd === PREFERRED_GRADE ? 1 : 0;
+    return gb - ga || b.count - a.count;
+  })[0];
+  const [key, { row }] = best;
+  comboOf.set(itemCd, key);
+  items.push({
+    id: itemCd,
+    category: row.ctgry_cd,
+    name: row.item_nm,
+    variety: row.vrty_nm ?? '',
+    grade: row.grd_nm ?? '',
+    unit: `${row.unit_sz ?? ''}${row.unit ?? ''}`.trim(),
+  });
+}
+items.sort((a, b) => a.category.localeCompare(b.category) || a.name.localeCompare(b.name, 'ko'));
+
+const dateSet = new Set();
+for (const row of allRows) if (row.exmn_ymd) dateSet.add(iso(String(row.exmn_ymd)));
+const dates = [...dateSet].sort();
+const dateIndex = new Map(dates.map((d, i) => [d, i]));
+
+const series = {};
+for (const row of allRows) {
+  const key = `${row.vrty_cd}|${row.grd_cd}|${row.unit_sz}|${row.unit}`;
+  if (comboOf.get(row.item_cd) !== key) continue;
+  const price = toNumber(row.exmn_dd_avg_prc);
+  if (price === null) continue;
+  const idx = dateIndex.get(iso(String(row.exmn_ymd)));
+  series[row.sgg_cd] ??= {};
+  series[row.sgg_cd][row.item_cd] ??= Array(dates.length).fill(null);
+  series[row.sgg_cd][row.item_cd][idx] = price;
+}
+
+const output = {
+  isMock: false,
+  source: '한국농수산식품유통공사 지역별 품목별 도·소매 가격정보 (공공데이터포털)',
+  updatedAt: new Date().toISOString(),
+  dates,
+  items,
+  series,
+};
+
+await mkdir(dirname(OUT), { recursive: true });
+await writeFile(OUT, JSON.stringify(output));
+console.log(`저장 완료: ${OUT} (품목 ${items.length}개, 날짜 ${dates.length}일)`);

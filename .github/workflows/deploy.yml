@@ -1,0 +1,58 @@
+name: 가격 수집 및 GitHub Pages 배포
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    # 매일 한국시간 오전 10시 17분, 오후 4시 17분 (UTC 01:17, 07:17)
+    - cron: '17 1,7 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: 가격 데이터 수집
+        env:
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+        run: |
+          if [ -n "$DATA_GO_KR_KEY" ]; then
+            npm run data:collect
+          else
+            echo "::warning::DATA_GO_KR_KEY 시크릿이 없어서 예시 데이터로 배포해요."
+            npm run data:mock
+          fi
+
+      - run: npm run build
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
