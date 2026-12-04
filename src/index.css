@@ -376,7 +376,14 @@ body { max-width: 480px; margin: 0 auto; background: var(--bg); }
 .page-loader p { font-size: 15px; font-weight: 700; color: var(--text-2); letter-spacing: -0.01em; }
 @keyframes loader-out { to { opacity: 0; } }
 
-/* 물건 3개가 0.12초 간격으로 떨어져 쌓이고, 1.4초마다 다시 시작해요. 0.5초 안에 셋 다 쌓여요. */
+/* 그림 틀: 카트(base) 위에 물건 레이어 3장을 겹쳐요. 레이어는 HTML 요소라 iOS에서도 따로 합성돼 움직여요. */
+.cart-graphic { position: relative; display: inline-block; flex: none; }
+.cart-graphic > svg { position: absolute; inset: 0; display: block; }
+.cart-graphic .drop { will-change: transform, opacity; }
+.hero-art.cart-graphic { position: absolute; }
+
+/* 물건 3개가 0.12초 간격으로 떨어져 쌓이고, 1.4초마다 다시 시작해요. 0.5초 안에 셋 다 쌓여요.
+   이동 거리는 그림 크기에 대한 %(64칸 기준: 30칸 = 46.9%)라 크기와 상관없이 같아요. */
 .cart-graphic.loop .drop { animation: cart-drop 1.4s cubic-bezier(.3,.8,.4,1) infinite both; }
 .cart-graphic.loop .d2 { animation-delay: .12s; }
 .cart-graphic.loop .d3 { animation-delay: .24s; }
@@ -386,24 +393,31 @@ body { max-width: 480px; margin: 0 auto; background: var(--bg); }
 .cart-graphic.once .d2 { animation-delay: calc(var(--start, 0s) + .35s); }
 .cart-graphic.once .d3 { animation-delay: calc(var(--start, 0s) + .7s); }
 @keyframes cart-drop-once {
-  0%   { transform: translateY(-26px); opacity: 0; }
+  0%   { transform: translate3d(0, -40.6%, 0); opacity: 0; }
   30%  { opacity: 1; }
-  65%  { transform: translateY(0); }
-  80%  { transform: translateY(-2px); }
-  100% { transform: translateY(0); opacity: 1; }
+  65%  { transform: translate3d(0, 0, 0); }
+  80%  { transform: translate3d(0, -3.1%, 0); }
+  100% { transform: translate3d(0, 0, 0); opacity: 1; }
 }
 @keyframes cart-drop {
-  0%   { transform: translateY(-30px); opacity: 0; }
+  0%   { transform: translate3d(0, -46.9%, 0); opacity: 0; }
   8%   { opacity: 1; }
-  18%  { transform: translateY(0); }
-  23%  { transform: translateY(-2px); }
-  28%  { transform: translateY(0); }
-  82%  { transform: translateY(0); opacity: 1; }
-  96%, 100% { transform: translateY(0); opacity: 0; }
+  18%  { transform: translate3d(0, 0, 0); }
+  23%  { transform: translate3d(0, -3.1%, 0); }
+  28%  { transform: translate3d(0, 0, 0); }
+  82%  { transform: translate3d(0, 0, 0); opacity: 1; }
+  96%, 100% { transform: translate3d(0, 0, 0); opacity: 0; }
 }
 .cart-loader { filter: drop-shadow(0 6px 14px rgba(49, 130, 246, .28)); }
+/* '동작 줄이기'(iOS 손쉬운 사용)를 켠 사용자: 떨어지는 움직임 대신 물건이 차례로 나타났다 사라져요(로딩 중임은 보이게) */
 @media (prefers-reduced-motion: reduce) {
-  .cart-graphic .drop { animation: none !important; }
+  .cart-graphic.loop .drop { animation-name: cart-fade; animation-timing-function: ease-in-out; }
+  .cart-graphic.once .drop { animation: none; }
+}
+@keyframes cart-fade {
+  0%, 10% { opacity: 0; }
+  30%, 75% { opacity: 1; }
+  92%, 100% { opacity: 0; }
 }
 
 /* ---------- 관심 설정 변경 팝업 ---------- */

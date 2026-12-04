@@ -6,6 +6,10 @@ import { BRAND } from '../config/brand';
  * - tone="brand": 로고처럼 파란 바탕 + 흰 카트 (로딩 화면)
  * - tone="plain": 바탕 없이 파란 카트 (홈·시작 화면 그림)
  * - loop=false면 한 번 채워진 뒤 그대로 멈춰요.
+ *
+ * 물건은 각각 별도 <svg>(HTML 요소)로 겹쳐 두고 그 요소를 움직여요.
+ * iOS WebKit은 SVG 내부 요소 애니메이션을 메인 스레드에서 돌려서 앱이 바쁘면 멈출 수 있는데,
+ * HTML 요소의 transform/opacity 애니메이션은 따로 합성돼서 로딩 중에도 움직여요.
  */
 export function CartGraphic({ size = 96, tone = 'brand', loop = true, startDelay = 0, className = '' }: {
   size?: number;
@@ -16,30 +20,32 @@ export function CartGraphic({ size = 96, tone = 'brand', loop = true, startDelay
   className?: string;
 }) {
   const line = tone === 'brand' ? '#fff' : 'var(--primary)';
+  const layer = (cls: string, children: ReactNode) => (
+    <svg className={cls} viewBox="0 0 64 64" width={size} height={size}>{children}</svg>
+  );
   return (
-    <svg
+    <span
       className={`cart-graphic ${loop ? 'loop' : 'once'} ${className}`}
-      style={{ '--start': `${startDelay}s` } as CSSProperties}
-      width={size}
-      height={size}
-      viewBox="0 0 64 64"
+      style={{ '--start': `${startDelay}s`, width: size, height: size } as CSSProperties}
       aria-hidden
     >
-      {tone === 'brand' && <rect width="64" height="64" rx="16" fill="var(--primary)" />}
-      <path d="M14 20h6l5 22h20l5-15H23" fill="none" stroke={line} strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx="27" cy="49" r="3.5" fill={line} />
-      <circle cx="43" cy="49" r="3.5" fill={line} />
+      {layer('base', <>
+        {tone === 'brand' && <rect width="64" height="64" rx="16" fill="var(--primary)" />}
+        <path d="M14 20h6l5 22h20l5-15H23" fill="none" stroke={line} strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
+        <circle cx="27" cy="49" r="3.5" fill={line} />
+        <circle cx="43" cy="49" r="3.5" fill={line} />
+      </>)}
       {/* 카트 바닥(y≈39.7) 위에 쌓여요 */}
-      <g className="drop d1"><rect x="25.5" y="30.5" width="10" height="9.2" rx="2" fill="#ffc342" stroke="#e8a91d" strokeWidth=".8" /></g>
-      <g className="drop d2">
+      {layer('drop d1', <rect x="25.5" y="30.5" width="10" height="9.2" rx="2" fill="#ffc342" stroke="#e8a91d" strokeWidth=".8" />)}
+      {layer('drop d2', <>
         <circle cx="41.2" cy="35" r="4.7" fill="#ff6b6b" />
         <path d="M41.2 30.6c.3-1.5 1.3-2.5 2.7-2.8" stroke="#1f9d61" strokeWidth="1.5" fill="none" strokeLinecap="round" />
-      </g>
-      <g className="drop d3">
+      </>)}
+      {layer('drop d3', <>
         <ellipse cx="31.5" cy="26" rx="5.6" ry="4.4" fill="#5fd38d" stroke="#1f9d61" strokeWidth=".8" />
         <path d="M31.5 22.4v7" stroke="#1f9d61" strokeWidth="1.2" strokeLinecap="round" />
-      </g>
-    </svg>
+      </>)}
+    </span>
   );
 }
 
