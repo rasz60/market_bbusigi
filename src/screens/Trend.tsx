@@ -1,6 +1,6 @@
 import { Fragment, useMemo, useState } from 'react';
 import { AdBanner } from '../components/AdBanner';
-import { LineChart, Legend, type LineSeries } from '../components/Charts';
+import { LineChart, type LineSeries } from '../components/Charts';
 import { DataNotice, SectionHead, scopeDescription } from '../components/Common';
 import { Icon } from '../components/Icon';
 import { ItemRow } from '../components/ItemRow';
@@ -8,6 +8,7 @@ import { AD_CONFIG } from '../config/ads';
 import { CATEGORY_COLORS } from '../config/theme';
 import { allStats, categoryIndexSeries, weekWindows, type ItemStat } from '../lib/compute';
 import { categoryOf } from '../lib/data';
+import { arrow, shortDate, trendClass } from '../lib/format';
 import type { PriceData, Prefs } from '../lib/types';
 
 type Sort = 'down' | 'up' | 'name';
@@ -29,11 +30,15 @@ export function Trend({ data, prefs, onOpenItem, favoriteStats, isFavorite }: {
   const favOnly = cat === 'fav';
   const catCodes = cat === 'all' || favOnly ? prefs.categories : [cat];
   const fromIdx = range === '1w' ? Math.max(0, (win.thisIdx[0] ?? 0) - 1) : 0;
+  // 기간 첫날 대비 변화율(%)로 보여줘요. 지수(첫날=100)에서 100을 뺀 값이에요.
   const chartSeries: LineSeries[] = catCodes.map((c) => ({
     name: categoryOf(c)?.name ?? c,
     color: CATEGORY_COLORS[c] ?? '#8b95a1',
-    values: categoryIndexSeries(stats, c, fromIdx),
+    values: categoryIndexSeries(stats, c, fromIdx).map((v) => (v === null ? null : v - 100)),
   }));
+  const lastOf = (vals: (number | null)[]) => [...vals].reverse().find((v): v is number => v !== null) ?? null;
+  const summary = catCodes.map((c, i) => ({ code: c, info: categoryOf(c), change: lastOf(chartSeries[i].values) }));
+  const pctLabel = (v: number) => `${v > 0 ? '+' : ''}${Math.abs(v) < 0.05 ? '0' : v.toFixed(1)}%`;
 
   const query = q.trim();
   // 관심 상품은 관심 품목군 밖의 품목일 수도 있어서 따로 가져와요.
@@ -75,15 +80,24 @@ export function Trend({ data, prefs, onOpenItem, favoriteStats, isFavorite }: {
 
       <section className="card">
         <div className="section-head">
-          <h2><Icon name="chart" size={18} className="section-icon" />품목군별 가격지수</h2>
+          <h2><Icon name="chart" size={18} className="section-icon" />품목군별 가격 변화</h2>
           <div className="seg small">
             <button className={range === '1w' ? 'on' : ''} onClick={() => setRange('1w')}>1주</button>
             <button className={range === '1m' ? 'on' : ''} onClick={() => setRange('1m')}>1개월</button>
           </div>
         </div>
-        <Legend series={chartSeries} />
-        <LineChart series={chartSeries} dates={data.dates.slice(fromIdx)} format={(v) => v.toFixed(0)} />
-        <p className="caption">원 단위 가격이 아니라, 기간 첫날을 100으로 놓은 지수예요. 품목군 안 품목들의 평균 변화를 보여줘요.</p>
+        <p className="section-sub">{range === '1w' ? '1주 전' : '1개월 전'}({shortDate(data.dates[fromIdx])})보다 평균적으로</p>
+        <div className={`change-chips n${Math.min(summary.length, 3)}`}>
+          {summary.map((c, i) => (
+            <div key={c.code} className="change-chip" style={{ borderColor: chartSeries[i].color }}>
+              <span className="cc-name"><i style={{ background: chartSeries[i].color }} />{c.info?.emoji} {c.info?.name}</span>
+              <b className={trendClass(c.change)}>{c.change === null ? '-' : `${pctLabel(c.change)} ${arrow(c.change)}`}</b>
+              <small>{c.change === null ? '자료 부족' : Math.abs(c.change) < 0.05 ? '변화 없음' : c.change > 0 ? '올랐어요' : '내렸어요'}</small>
+            </div>
+          ))}
+        </div>
+        <LineChart series={chartSeries} dates={data.dates.slice(fromIdx)} format={pctLabel} baseline={0} />
+        <p className="caption">점선(0%)은 {shortDate(data.dates[fromIdx])} 가격이에요. 선이 점선보다 위면 그때보다 비싸진 거예요.</p>
       </section>
 
       <div className="seg">

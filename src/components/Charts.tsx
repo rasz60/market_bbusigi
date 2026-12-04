@@ -33,25 +33,30 @@ export interface LineSeries {
 }
 
 /** 간단한 다중 선 그래프 (외부 라이브러리 없이 SVG로 그려요) */
-export function LineChart({ series, dates, height = 180, format = (v: number) => v.toFixed(0) }: {
+export function LineChart({ series, dates, height = 180, format = (v: number) => v.toFixed(0), baseline }: {
   series: LineSeries[];
   dates: string[];
   height?: number;
   format?: (v: number) => string;
+  /** 기준선 (예: 변화율 0%). 항상 보이도록 범위에 포함하고 점선으로 강조해요. */
+  baseline?: number;
 }) {
   const W = 340;
   const H = height;
   const padL = 40, padR = 10, padT = 10, padB = 24;
   const all = series.flatMap((s) => s.values).filter((v): v is number => v !== null);
   if (!all.length || dates.length < 2) return <div className="empty">표시할 데이터가 없어요</div>;
-  let min = Math.min(...all);
-  let max = Math.max(...all);
+  let min = Math.min(...all, ...(baseline !== undefined ? [baseline] : []));
+  let max = Math.max(...all, ...(baseline !== undefined ? [baseline] : []));
   if (min === max) { min -= 1; max += 1; }
   const pad = (max - min) * 0.1;
   min -= pad; max += pad;
   const x = (i: number) => padL + (i / (dates.length - 1)) * (W - padL - padR);
   const y = (v: number) => padT + (1 - (v - min) / (max - min)) * (H - padT - padB);
-  const ticks = [0, 0.5, 1].map((t) => min + (max - min) * t);
+  const ticks =
+    baseline !== undefined
+      ? [min + (max - min) * 0.08, baseline, max - (max - min) * 0.08].filter((t, i, a) => i === 1 || Math.abs(y(t) - y(a[1])) > 18)
+      : [0, 0.5, 1].map((t) => min + (max - min) * t);
   const step = Math.max(1, Math.ceil(dates.length / 5));
   const xLabels = dates.map((d, i) => ({ d, i })).filter(({ i }) => i % step === 0 || i === dates.length - 1);
 
@@ -59,8 +64,12 @@ export function LineChart({ series, dates, height = 180, format = (v: number) =>
     <svg viewBox={`0 0 ${W} ${H}`} className="line-chart" role="img">
       {ticks.map((t) => (
         <g key={t}>
-          <line x1={padL} x2={W - padR} y1={y(t)} y2={y(t)} stroke="#eef0f3" />
-          <text x={padL - 6} y={y(t) + 4} textAnchor="end" className="axis">{format(t)}</text>
+          <line
+            x1={padL} x2={W - padR} y1={y(t)} y2={y(t)}
+            stroke={t === baseline ? '#b0b8c1' : '#eef0f3'}
+            strokeDasharray={t === baseline ? '4 4' : undefined}
+          />
+          <text x={padL - 6} y={y(t) + 4} textAnchor="end" className={`axis ${t === baseline ? 'base' : ''}`}>{format(t)}</text>
         </g>
       ))}
       {xLabels.map(({ d, i }) => (
