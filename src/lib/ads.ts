@@ -1,10 +1,27 @@
-import { TossAds, loadFullScreenAd, showFullScreenAd } from '@apps-in-toss/web-framework';
+import { TossAds, isMinVersionSupported, loadFullScreenAd, showFullScreenAd } from '@apps-in-toss/web-framework';
 import { AD_CONFIG } from '../config/ads';
 import { isInToss } from './env';
 
-const supported = (fn: { isSupported: () => boolean }) => {
+type Version = `${number}.${number}.${number}`;
+
+/**
+ * 토스 앱 최소 버전 (공식 문서 기준)
+ * - 배너(TossAds.attachBanner): 5.241.0 이상. 미만에서는 빈 화면이 보일 수 있어 아예 호출하지 않아요
+ * - 전면/보상형(loadFullScreenAd): 5.227.0 이상 (isSupported로도 한 번 더 확인)
+ */
+export const MIN_VERSION = { banner: '5.241.0', fullScreen: '5.227.0' } as const satisfies Record<string, Version>;
+
+const versionOk = (v: Version) => {
   try {
-    return isInToss() && fn.isSupported();
+    return isMinVersionSupported({ android: v, ios: v });
+  } catch {
+    return false;
+  }
+};
+
+const supported = (fn: { isSupported: () => boolean }, minVersion: Version) => {
+  try {
+    return isInToss() && versionOk(minVersion) && fn.isSupported();
   } catch {
     return false;
   }
@@ -21,7 +38,7 @@ const INIT_TIMEOUT_MS = 5_000;
 const RENDER_TIMEOUT_MS = 8_000;
 
 function initTossAds(): Promise<boolean> {
-  if (!supported(TossAds.initialize)) return Promise.resolve(false);
+  if (!supported(TossAds.initialize, MIN_VERSION.banner)) return Promise.resolve(false);
   initPromise ??= new Promise<boolean>((resolve) => {
     const timer = setTimeout(() => resolve(false), INIT_TIMEOUT_MS);
     const done = (ok: boolean) => {
@@ -57,7 +74,7 @@ export async function attachBanner(
   { onRendered, onFail }: { onRendered: () => void; onFail: () => void },
 ): Promise<(() => void) | false> {
   try {
-    if (isPlaceholderId(adGroupId) || !supported(TossAds.attachBanner)) return false;
+    if (isPlaceholderId(adGroupId) || !supported(TossAds.attachBanner, MIN_VERSION.banner)) return false;
     if (!(await initTossAds())) return false;
     let settled = false;
     const fail = () => {
@@ -103,7 +120,7 @@ let openCount = 0;
 let lastShownAt = 0;
 
 export function preloadInterstitial() {
-  if (loaded || loading || !supported(loadFullScreenAd)) return;
+  if (loaded || loading || !supported(loadFullScreenAd, MIN_VERSION.fullScreen)) return;
   loading = true;
   try {
     loadFullScreenAd({
@@ -142,7 +159,7 @@ function showIfDue() {
     preloadInterstitial();
     return;
   }
-  if (!loaded || !supported(showFullScreenAd)) {
+  if (!loaded || !supported(showFullScreenAd, MIN_VERSION.fullScreen)) {
     preloadInterstitial();
     return;
   }
