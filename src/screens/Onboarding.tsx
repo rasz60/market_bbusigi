@@ -35,7 +35,6 @@ export function Onboarding({ onDone, noData = new Set() }: { onDone: (p: Prefs) 
         <div className="welcome-body">
           <div className="welcome-brand">
             <BrandMark size="lg" />
-            <span className="welcome-en">{BRAND.englishName}</span>
           </div>
           <p className="welcome-tagline">{BRAND.tagline}</p>
           <p className="welcome-copy">이번 주 장보기 물가,<br />지금 바로 확인해 보세요!</p>

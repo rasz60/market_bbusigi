@@ -74,7 +74,7 @@ body { max-width: 480px; margin: 0 auto; background: var(--bg); }
 /* ============ 헤더 / 하단 탭 ============ */
 .app-header { position: sticky; top: 0; z-index: 10; display: flex; justify-content: space-between; align-items: center; padding: 10px var(--gutter); background: rgba(244,246,248,.94); backdrop-filter: blur(10px); }
 .brand { display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 800; }
-.brand img { border-radius: 7px; }
+.brand img:not(.brand-mark) { border-radius: 7px; }
 .header-actions { display: flex; align-items: center; gap: 4px; }
 .scope-chip { display: inline-flex; align-items: center; gap: 4px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 6px 10px 6px 12px; font-size: 13px; font-weight: 600; color: var(--text-2); }
 
@@ -191,7 +191,7 @@ body { max-width: 480px; margin: 0 auto; background: var(--bg); }
 .welcome { display: flex; flex-direction: column; }
 .welcome-body { flex: 1; display: flex; flex-direction: column; align-items: center; text-align: center; padding-top: 56px; }
 .welcome-brand { display: flex; align-items: center; gap: 10px; font-size: 26px; font-weight: 800; }
-.welcome-brand img { border-radius: 12px; }
+.welcome-brand img:not(.brand-mark) { border-radius: 12px; }
 .welcome-copy { font-size: 17px; color: var(--text-2); line-height: 1.5; margin-top: 14px; }
 .welcome-art { margin: 24px 0 16px; display: flex; justify-content: center; }
 .feature-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; }
@@ -447,15 +447,7 @@ body { max-width: 480px; margin: 0 auto; background: var(--bg); }
 .dialog-actions .btn-line { flex: 1; }
 
 /* 브랜드 로고 (BrandMark) */
-.brand-mark { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
-.brand-mark img { border-radius: 7px; flex: none; }
-.brand-word { display: inline-flex; align-items: center; gap: 3px; min-width: 0; }
-.brand-name { font-size: 19px; font-weight: 800; letter-spacing: -0.6px; color: var(--text); white-space: nowrap; }
-.brand-updown { width: 7px; height: 14px; flex: none; margin-top: 1px; }
-.brand-mark.lg { gap: 12px; }
-.brand-mark.lg img { border-radius: 12px; }
-.brand-mark.lg .brand-name { font-size: 30px; letter-spacing: -1px; }
-.brand-mark.lg .brand-updown { width: 10px; height: 20px; margin-left: 2px; }
-.welcome-brand { flex-wrap: wrap; row-gap: 4px; }
-.welcome-en { align-self: flex-end; margin-bottom: 5px; font-size: 15px; font-weight: 700; letter-spacing: 0.4px; color: var(--text-3); }
-.welcome-tagline { margin-top: 10px; font-size: 15px; font-weight: 700; color: var(--primary); }
+.brand-mark { display: block; width: auto; flex: none; }
+.brand-mark.sm { height: 34px; margin-left: -4px; }
+.brand-mark.lg { height: 76px; }
+.welcome-tagline { margin-top: 6px; font-size: 16px; font-weight: 700; color: var(--primary); }
