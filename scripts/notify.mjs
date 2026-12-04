@@ -12,7 +12,8 @@
  *   TOSS_TEMPLATE_CODE  기능성 메시지 템플릿 코드 (없으면 src/config/push.json의 templateCode)
  * 인증서나 템플릿 코드가 없으면 발송 대상만 계산해서 로그로 보여줘요 (표시는 바꾸지 않아요).
  *
- * ⚠️ 발송 API 요청 형식(엔드포인트, templateSetCode, context)은 앱 등록 후 콘솔/개발자 문서와 대조해 확인이 필요해요.
+ * 요청 형식: 헤더 x-anon-key, 본문 { templateSetCode, context } (템플릿 코드 = 콘솔 기능성 캠페인의 '발송 코드').
+ * context 키(itemName, unit, regionName, price, targetPrice, otherCount)는 콘솔 템플릿 변수 이름과 같아야 해요.
  */
 import fs from 'node:fs';
 import https from 'node:https';
@@ -91,7 +92,10 @@ function sendMessage(anonKey, context) {
         res.on('end', () => {
           let json = null;
           try { json = JSON.parse(text); } catch { /* 본문이 JSON이 아닐 수 있어요 */ }
-          const ok = res.statusCode >= 200 && res.statusCode < 300 && json?.resultType !== 'FAIL';
+          // HTTP 200이어도 실제로는 못 보낸 경우가 있어요(예: 알림 미동의 TERMS_DISAGREED_MEMBER → msgCount 0).
+          const result = json?.success ?? json ?? {};
+          const msgCount = typeof result.msgCount === 'number' ? result.msgCount : null;
+          const ok = res.statusCode >= 200 && res.statusCode < 300 && json?.resultType !== 'FAIL' && msgCount !== 0;
           resolve({ ok, status: res.statusCode, detail: ok ? '' : text.slice(0, 300) });
         });
       },
