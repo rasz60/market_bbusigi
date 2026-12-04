@@ -1,3 +1,4 @@
+import { showInAppBack } from '../lib/back';
 import { Fragment, useMemo } from 'react';
 import { AdBanner } from '../components/AdBanner';
 import { LineChart } from '../components/Charts';
@@ -47,7 +48,7 @@ export function ItemDetail({ data, prefs, stat, favorite, onToggleFavorite, targ
   return (
     <div className="detail">
       <div className="detail-top">
-        <button className="icon-btn" onClick={onClose} aria-label="뒤로"><Icon name="back" size={22} /></button>
+        {showInAppBack() ? <button className="icon-btn" onClick={onClose} aria-label="뒤로"><Icon name="back" size={22} /></button> : <span className="icon-btn" aria-hidden />}
         <span>{categoryOf(item.category)?.name}</span>
         <FavoriteButton on={favorite} onToggle={onToggleFavorite} />
       </div>

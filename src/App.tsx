@@ -9,6 +9,7 @@ import { useUserItems } from './lib/useUserItems';
 import { MIN_TRANSITION_MS, PageLoader, useNavigate } from './components/CartLoader';
 import { PrefsEditor } from './components/PrefsEditor';
 import { usePush } from './lib/usePush';
+import { useBack } from './lib/back';
 import { FAVORITE_LIMIT_MSG, useToast } from './components/UserItems';
 import { latestPrice, loadPriceData, regionsWithoutData, sanitizePrefs } from './lib/data';
 import { HomeCompareContext, type HomeCompare } from './components/HomeFields';
@@ -45,6 +46,9 @@ export default function App() {
     return () => clearTimeout(t);
   }, []);
   const goTab = (t: Tab) => navigate(() => { setDetail(null); setTab(t); });
+  // 뒤로가기: 상세 → 홈 탭 순서로 돌아가요 (팝업·온보딩은 각 화면에서 처리해요).
+  useBack(!!detail, () => navigate(() => setDetail(null)));
+  useBack(!!prefs && tab !== 'home' && !detail, () => goTab('home'));
   const user = useUserItems();
   const { toast, show } = useToast();
   const push = usePush(user.targets, user.ready);

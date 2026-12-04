@@ -3,10 +3,14 @@ import regionsJson from '../config/regions.json';
 import categoriesJson from '../config/categories.json';
 
 /**
- * 가격 데이터 주소. 운영에서는 수집 스크립트가 매일 올리는 주소(예: CDN)를
- * .env 파일의 VITE_DATA_URL로 지정하세요. 미니앱 번들에 넣은 파일은 배포 전까지 갱신되지 않아요.
+ * 가격 데이터 주소. GitHub Actions가 매일 갱신해서 GitHub Pages에 올리는 파일이에요.
+ * - VITE_DATA_URL을 주면 그 주소를 써요.
+ * - 운영 빌드(미니앱 번들 포함)에서 빠뜨려도 Pages 주소를 써요. 번들 안 파일은 배포 전까지 갱신되지 않아서
+ *   빠뜨리면 예전·예시 데이터가 계속 보이는 사고가 나기 때문이에요.
+ * - 개발 서버에서는 public/data/prices.json(예시 데이터)을 써요.
  */
-const DATA_URL = import.meta.env.VITE_DATA_URL || './data/prices.json';
+const PAGES_DATA_URL = 'https://rasz60.github.io/market_bbusigi/data/prices.json';
+const DATA_URL = import.meta.env.VITE_DATA_URL || (import.meta.env.PROD ? PAGES_DATA_URL : './data/prices.json');
 
 export interface Region {
   code: string;

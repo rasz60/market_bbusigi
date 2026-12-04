@@ -30,7 +30,8 @@ DATA_GO_KR_KEY=발급받은_인증키 npm run data:collect
    - 시크릿이 있어도 Actions → Run workflow에서 `use_mock`을 체크하면 예시 데이터로 배포돼요.
 2. 수집한 `prices.json`과 웹 화면이 GitHub Pages에 올라가요.
    - 화면: `https://<계정>.github.io/<저장소>/`
-   - 데이터: `https://<계정>.github.io/<저장소>/data/prices.json` → 미니앱 빌드 때 `VITE_DATA_URL`로 지정하면 매일 갱신된 가격을 읽어요.
+   - 데이터: `https://<계정>.github.io/<저장소>/data/prices.json` → 운영 빌드는 `VITE_DATA_URL`이 없으면 이 주소(`src/lib/data.ts`의 `PAGES_DATA_URL`)를 읽어요. 저장소를 옮기면 그 값을 바꾸세요.
+   - 공개 저장소는 60일 동안 커밋이 없으면 예약 실행이 꺼져요. 워크플로가 예약 실행 때마다 스스로 다시 켜서 막아요.
 
 ### 수집이 실패하면
 
@@ -120,3 +121,9 @@ GitHub Actions(수집 직후): 희망가 조회 → 지역별 최근 가격 비�
 5. 콘솔에서 mTLS 인증서 발급 → 인증서 파일 내용을 `TOSS_MTLS_CERT`, 키 파일 내용을 `TOSS_MTLS_KEY` 시크릿에 넣기
 
 ⚠️ 발송 요청 형식(`templateSetCode`, `context`)은 공개 자료 기준이에요. 앱 등록 후 콘솔/개발자 문서와 대조해서 다르면 `scripts/notify.mjs`의 `sendMessage`만 고치면 돼요.
+
+## 뒤로가기 (앱인토스 규격)
+
+- 미니앱 안에는 자체 뒤로가기 버튼을 두지 않고, 토스 내비게이션 바·시스템 뒤로가기(`graniteEvent` `backEvent`)로만 받아요 (`src/lib/back.tsx`).
+- 닫는 순서: 관심 설정 팝업(이전 단계 → 닫기) → 품목 상세 → 다른 탭이면 홈 탭 → 온보딩 이전 단계 → 종료 확인 창 → `closeView()`.
+- 브라우저 미리보기에서는 내비게이션 바가 없어서 화면 안 뒤로가기 버튼이 보여요. `window.dispatchEvent(new Event('app:back'))`로 뒤로가기를 흉내 낼 수 있어요.

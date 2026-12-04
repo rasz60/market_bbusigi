@@ -16,6 +16,8 @@ on:
 permissions:
   contents: read
   pages: write
+  # 예약 실행 유지(아래 '예약 실행 유지' 단계)에 필요해요.
+  actions: write
   id-token: write
 
 concurrency:
@@ -76,6 +78,18 @@ jobs:
           TOSS_TEMPLATE_CODE: ${{ secrets.TOSS_TEMPLATE_CODE }}
 
       - run: npm run build
+        env:
+          # Pages 웹 버전은 같은 사이트의 파일을 읽어요.
+          VITE_DATA_URL: ./data/prices.json
+
+      # 공개 저장소는 60일 동안 커밋이 없으면 예약 실행이 자동으로 꺼져요.
+      # 매번 워크플로를 다시 '사용'으로 설정해서 비활성 기간을 초기화해요.
+      - name: 예약 실행 유지
+        if: github.event_name == 'schedule'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow enable deploy.yml --repo "${{ github.repository }}"
 
       - uses: actions/upload-pages-artifact@v3
         with:

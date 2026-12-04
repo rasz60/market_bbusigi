@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useBack } from '../lib/back';
 import type { Prefs } from '../lib/types';
 import { Icon } from './Icon';
 import { CategoryPicker, ModePicker, RegionPicker } from './PrefsFields';
@@ -21,6 +22,8 @@ export function PrefsEditor({ prefs, noData, onSave, onClose }: {
 }) {
   const [step, setStep] = useState(0);
   const [draft, setDraft] = useState(prefs);
+  // 뒤로가기: 이전 단계로, 첫 단계에서는 팝업을 닫아요.
+  useBack(true, () => (step > 0 ? setStep(step - 1) : onClose()));
 
   // 팝업이 열려 있는 동안 뒤 화면이 스크롤되지 않게 막아요.
   useEffect(() => {

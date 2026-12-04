@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { showInAppBack, useBack } from '../lib/back';
 import { BRAND } from '../config/brand';
 import { Icon, type IconName } from '../components/Icon';
 import { CategoryPicker, ModePicker, RegionPicker } from '../components/PrefsFields';
@@ -24,6 +25,7 @@ export function Onboarding({ onDone, noData = new Set() }: { onDone: (p: Prefs) 
   const [step, setStepRaw] = useState(-1); // -1: 시작 화면
   const navigate = useNavigate();
   const setStep = (n: number) => navigate(() => setStepRaw(n));
+  useBack(step >= 0, () => setStep(step - 1));
   const [prefs, setPrefs] = useState<Prefs>({ region: '', categories: ['200', '400', '500'], mode: 'region' });
 
   if (step === -1) {
@@ -65,7 +67,7 @@ export function Onboarding({ onDone, noData = new Set() }: { onDone: (p: Prefs) 
   return (
     <div className="onboarding">
       <div className="ob-top">
-        <button className="icon-btn" onClick={() => setStep(step - 1)} aria-label="뒤로"><Icon name="back" size={22} /></button>
+        {showInAppBack() ? <button className="icon-btn" onClick={() => setStep(step - 1)} aria-label="뒤로"><Icon name="back" size={22} /></button> : <span className="icon-btn" aria-hidden />}
         <span className="step-pill">{step + 1} / {STEPS.length}</span>
         <span className="ob-later">나중에 변경 가능</span>
       </div>
