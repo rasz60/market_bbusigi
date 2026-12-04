@@ -18,9 +18,6 @@ SDK 타입 정의(`node_modules/@apps-in-toss/web-framework/dist/index.d.ts`)에
 - [ ] 문서 제목·화면 표기 앱 이름이 콘솔 이름과 일치
 - [ ] 권한은 `apps-in-toss.config.ts`의 `permissions`에 선언(예: `{ name: 'geolocation', access: 'access' }`)
 - [ ] 운영 빌드에서 환경변수를 빠뜨려도 운영 데이터를 읽는 기본값
-- [ ] 로딩 애니메이션: iOS에서 멈추는 경우 두 가지
-      - '동작 줄이기'(prefers-reduced-motion)에서 `animation: none`이면 정지 화면 → 움직임 대신 opacity 깜빡임으로 대체
-      - SVG 내부 요소(`<g>`) 애니메이션은 WebKit 메인 스레드에서 돌아 로딩 중 멈출 수 있음 → HTML 요소(겹친 `<svg>`/`<div>`)의 transform·opacity로
 
 ## 저장 · 사용자 식별
 - `Storage`(토스 안) / `localStorage`(브라우저) — 로그인 없이 기기에 저장
