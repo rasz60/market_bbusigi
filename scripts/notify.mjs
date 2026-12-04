@@ -13,7 +13,7 @@
  * 인증서나 템플릿 코드가 없으면 발송 대상만 계산해서 로그로 보여줘요 (표시는 바꾸지 않아요).
  *
  * 요청 형식: 헤더 x-anon-key, 본문 { templateSetCode, context } (템플릿 코드 = 콘솔 기능성 캠페인의 '발송 코드').
- * context 키(itemName, unit, regionName, price, targetPrice, otherCount)는 콘솔 템플릿 변수 이름과 같아야 해요.
+ * context 키(itemName, price)는 콘솔 템플릿 변수 이름과 같아야 해요. 템플릿을 바꾸면 여기도 맞춰 주세요.
  */
 import fs from 'node:fs';
 import https from 'node:https';
@@ -23,7 +23,6 @@ import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const readJson = (p) => JSON.parse(fs.readFileSync(path.resolve(root, p), 'utf8'));
 const pushConfig = readJson('src/config/push.json');
-const { regions } = readJson('src/config/regions.json');
 
 const SUPABASE_URL = process.env.SUPABASE_URL || pushConfig.supabaseUrl;
 const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -35,7 +34,6 @@ const SEND_URL = process.env.TOSS_SEND_URL || 'https://apps-in-toss-api.toss.im/
 const DATA = process.argv[2] || 'public/data/prices.json';
 
 const mask = (k) => `${k.slice(0, 4)}…${k.slice(-4)}`;
-const regionName = (c) => regions.find((r) => r.code === c)?.name ?? c;
 
 if (!SERVICE_KEY) {
   console.log('SUPABASE_SERVICE_ROLE_KEY가 없어서 희망가 알림을 건너뛰어요.');
@@ -48,7 +46,6 @@ if (data.isMock || data.unavailable || data.collectFailedAt) {
   process.exit(0);
 }
 const itemName = (id) => data.items.find((i) => i.id === id)?.name ?? id;
-const itemUnit = (id) => data.items.find((i) => i.id === id)?.unit ?? '';
 const latest = (region, item) => {
   const arr = data.series[region]?.[item] ?? [];
   for (let i = arr.length - 1; i >= 0; i--) if (arr[i] !== null) return arr[i];
@@ -135,13 +132,10 @@ for (const [anonKey, hits] of reached) {
   // 한 사람에게는 한 번만 보내요: 가장 많이 내려간 품목을 대표로, 나머지는 개수로 알려요.
   hits.sort((a, b) => a.price / a.t.price - b.price / b.t.price);
   const { t, price } = hits[0];
+  // 콘솔 템플릿: "{{ itemName }} {{ price }}원, 희망가에 도달했어요." — 템플릿에 있는 변수만 보내요.
   const context = {
     itemName: itemName(t.item_id),
-    unit: itemUnit(t.item_id),
-    regionName: regionName(t.region),
     price: price.toLocaleString('ko-KR'),
-    targetPrice: t.price.toLocaleString('ko-KR'),
-    otherCount: String(hits.length - 1),
   };
   const res = await sendMessage(anonKey, context);
   if (res.ok) {
