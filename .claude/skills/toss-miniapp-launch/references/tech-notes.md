@@ -28,6 +28,8 @@ SDK 타입 정의(`node_modules/@apps-in-toss/web-framework/dist/index.d.ts`)에
 - 배너: `TossAds.initialize` → `TossAds.attachBanner(adGroupId, el, { theme, variant, callbacks })`
 - 전면: `loadFullScreenAd` / `showFullScreenAd`, 개발 중 테스트 ID(예: `ait-ad-test-interstitial-id`, 배너 `ait-ad-test-banner-id`)
 - ID가 자리표시값이면 토스 안에서는 광고 영역을 숨기게 만들기
+- 광고가 막혀도 화면이 깨지지 않게: SDK 호출은 모두 try/catch, 초기화 5초·렌더 8초 응답 없으면 포기, 배너는 `onAdRendered` 뒤에만 자리 표시(그 전엔 높이 0)
+- 2026-12-26부터 인앱 광고는 자연 유입 방문자 500명 이상 앱만 가능하다는 콘솔 안내가 있었어요(사용자 확인, 공식 문서 원문 미확인)
 - 광고 ID를 원격 설정 파일에서 읽으면 재빌드 없이 교체 가능(검수 정책 저촉 여부 미확인)
 
 ## 푸시(기능성 메시지)

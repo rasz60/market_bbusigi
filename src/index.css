@@ -84,6 +84,7 @@ body { max-width: 480px; margin: 0 auto; background: var(--bg); }
 
 /* ============ 광고 ============ */
 .ad-slot { margin-top: 12px; }
+.ad-slot.pending { margin: 0 !important; height: 0; overflow: hidden; }
 .ad-placeholder { height: 72px; border: 1.5px dashed #c5ccd3; border-radius: var(--radius); display: grid; place-items: center; color: var(--text-3); font-size: 12px; background: #fafbfc; }
 .list-card .ad-slot, .rank-list .ad-slot { margin: 8px 0; }
 .rank-list li.ad-row { display: block; padding: 0; background: none; }
