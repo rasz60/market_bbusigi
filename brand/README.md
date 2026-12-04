@@ -3,6 +3,7 @@
 | 파일 | 용도 |
 |---|---|
 | `app-icon-600.png` | **콘솔 등록용 앱 로고** (600×600 PNG, 배경색 있음, 모서리 없음) |
+| `app-icon-dark-600.png` / `app-icon-dark.svg` | **콘솔 등록용 다크 모드 앱 로고** (600×600 PNG, 남색 배경) |
 | `app-icon-1024.png` / `app-icon.svg` | 같은 아이콘 큰 크기·원본 |
 | `logo-symbol-1024.png` / `logo-symbol.svg` | 심볼만, 투명 배경 |
 | `wordmark-en.svg` | 가로형 로고 OrLuck (앱 좌측 상단) |
