@@ -35,6 +35,7 @@ export function Trend({ data, prefs, onOpenItem, favoriteStats, isFavorite }: {
     name: categoryOf(c)?.name ?? c,
     color: CATEGORY_COLORS[c] ?? '#8b95a1',
     values: categoryIndexSeries(stats, c, fromIdx).map((v) => (v === null ? null : v - 100)),
+    icon: categoryOf(c)?.emoji,
   }));
   const lastOf = (vals: (number | null)[]) => [...vals].reverse().find((v): v is number => v !== null) ?? null;
   const summary = catCodes.map((c, i) => ({ code: c, info: categoryOf(c), change: lastOf(chartSeries[i].values) }));

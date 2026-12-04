@@ -197,18 +197,19 @@ for (const row of allRows) {
   const raw = new Map(); // sgg -> { rows, items:Set, days:Set }
   for (const row of allRows) {
     const r = raw.get(row.sgg_cd) ?? { rows: 0, items: new Set(), days: new Set() };
-    r.rows++; r.items.add(row.item_cd); r.days.add(row.exmn_ymd);
+    r.rows++; r.days.add(row.exmn_ymd);
+    if (categoryCodes.has(row.ctgry_cd) && !excluded.has(row.item_cd)) r.items.add(row.item_cd);
     raw.set(row.sgg_cd, r);
   }
   const recent = new Set(dates.slice(-10).map((d) => dateIndex.get(d)));
-  console.log('\n지역별 데이터 현황 (원본 행 / 원본 품목 / 앱 반영 품목 / 최근 10조사일 중 가격 있는 품목 / 조사일 수)');
+  console.log('\n지역별 데이터 현황 (원본 행 / 대상 품목 / 앱 반영 품목 / 최근 10조사일 중 가격 있는 품목 / 조사일 수)');
   for (const r of regions) {
     const x = raw.get(r.code);
     if (!x) { console.log(`  ${r.name}(${r.code}): 자료 없음`); continue; }
     const s = series[r.code] ?? {};
     const inApp = Object.keys(s).length;
     const recentItems = Object.values(s).filter((arr) => arr.some((v, i) => v !== null && recent.has(i))).length;
-    // 앱에서 빠진 품목: 원본엔 있지만 대표 조합이 달라서 제외된 것
+    // 앱에서 빠진 품목: 대상 품목인데 대표 품종·단위 조합이 달라서 빠진 것
     const dropped = [...x.items].filter((id) => !s[id]).length;
     console.log(`  ${r.name}(${r.code}): ${x.rows}행 / ${x.items.size}품목 / ${inApp}품목 (빠짐 ${dropped}) / 최근 ${recentItems}품목 / ${x.days.size}일`);
   }

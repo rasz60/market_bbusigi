@@ -8,14 +8,34 @@ import categoriesJson from '../config/categories.json';
  */
 const DATA_URL = import.meta.env.VITE_DATA_URL || './data/prices.json';
 
-export const REGIONS = regionsJson.regions;
+export interface Region {
+  code: string;
+  name: string;
+  group: string;
+  sido: string;
+  lat?: number;
+  lng?: number;
+  /** 시·도 단위 코드: 조사 품목이 7개뿐이라 선택지·비교에서 빼요 */
+  aggregate?: boolean;
+  /** aggregate 지역을 예전에 고른 사용자를 옮길 지역 */
+  replacedBy?: string;
+}
+const ALL_REGIONS = regionsJson.regions as Region[];
+/** 앱에서 고르고 비교하는 지역 (시·도 단위 코드 제외) */
+export const REGIONS = ALL_REGIONS.filter((r) => !r.aggregate);
+/** 저장된 지역 코드를 지금 쓰는 지역으로 바꿔요 (시·도 단위 → 대표 도시) */
+const resolveRegion = (code: string | undefined) => {
+  const r = ALL_REGIONS.find((x) => x.code === code);
+  if (!r) return undefined;
+  return r.aggregate ? r.replacedBy : r.code;
+};
 export const SIDO_ORDER = regionsJson.sidoOrder;
 export const regionsInSido = (sido: string) => REGIONS.filter((r) => r.sido === sido);
-export const sidoOf = (code: string) => REGIONS.find((r) => r.code === code)?.sido ?? '';
+export const sidoOf = (code: string) => ALL_REGIONS.find((r) => r.code === code)?.sido ?? '';
 export const REGION_GROUPS = regionsJson.groups as Record<string, string>;
 export const CATEGORIES = categoriesJson.categories;
 
-export const regionName = (code: string) => REGIONS.find((r) => r.code === code)?.name ?? code;
+export const regionName = (code: string) => ALL_REGIONS.find((r) => r.code === code)?.name ?? code;
 export const categoryOf = (code: string) => CATEGORIES.find((c) => c.code === code);
 
 export function nearbyRegions(code: string): string[] {
@@ -54,12 +74,13 @@ export function scopeHasData(data: PriceData, prefs: Prefs): boolean {
 export function sanitizePrefs(raw: unknown): Prefs | null {
   if (!raw || typeof raw !== 'object') return null;
   const p = raw as Partial<Prefs>;
-  if (!p.region || !REGIONS.some((r) => r.code === p.region)) return null;
+  const region = resolveRegion(p.region);
+  if (!region) return null;
   const categories = (p.categories ?? []).filter((c) => CATEGORIES.some((x) => x.code === c));
   if (categories.length === 0) return null;
   const mode = p.mode === 'nearby' || p.mode === 'lowest' ? p.mode : 'region';
-  const home = p.home && REGIONS.some((r) => r.code === p.home) ? p.home : undefined;
-  return { region: p.region, categories, mode, home, compareHome: !!home && !!p.compareHome };
+  const home = resolveRegion(p.home);
+  return { region, categories, mode, home, compareHome: !!home && !!p.compareHome };
 }
 
 export async function loadPriceData(): Promise<PriceData> {

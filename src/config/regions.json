@@ -31,7 +31,9 @@
       "code": "3100",
       "name": "경기",
       "group": "capital",
-      "sido": "경기"
+      "sido": "경기",
+      "aggregate": true,
+      "replacedBy": "3111"
     },
     {
       "code": "3111",
@@ -77,7 +79,9 @@
       "code": "3201",
       "name": "강원",
       "group": "gangwon",
-      "sido": "강원"
+      "sido": "강원",
+      "aggregate": true,
+      "replacedBy": "3211"
     },
     {
       "code": "3211",
@@ -115,7 +119,9 @@
       "code": "3300",
       "name": "충북",
       "group": "chungcheong",
-      "sido": "충북"
+      "sido": "충북",
+      "aggregate": true,
+      "replacedBy": "3311"
     },
     {
       "code": "3311",
@@ -137,7 +143,9 @@
       "code": "3400",
       "name": "충남",
       "group": "chungcheong",
-      "sido": "충남"
+      "sido": "충남",
+      "aggregate": true,
+      "replacedBy": "3411"
     },
     {
       "code": "3411",
@@ -159,7 +167,9 @@
       "code": "3500",
       "name": "전북",
       "group": "honam",
-      "sido": "전북"
+      "sido": "전북",
+      "aggregate": true,
+      "replacedBy": "3511"
     },
     {
       "code": "3511",
@@ -181,7 +191,9 @@
       "code": "3600",
       "name": "전남",
       "group": "honam",
-      "sido": "전남"
+      "sido": "전남",
+      "aggregate": true,
+      "replacedBy": "3613"
     },
     {
       "code": "3611",
@@ -211,7 +223,9 @@
       "code": "3700",
       "name": "경북",
       "group": "daegyeong",
-      "sido": "경북"
+      "sido": "경북",
+      "aggregate": true,
+      "replacedBy": "3711"
     },
     {
       "code": "3711",
@@ -249,7 +263,9 @@
       "code": "3800",
       "name": "경남",
       "group": "dongnam",
-      "sido": "경남"
+      "sido": "경남",
+      "aggregate": true,
+      "replacedBy": "3814"
     },
     {
       "code": "3811",
@@ -310,5 +326,6 @@
     "제주",
     "온라인"
   ],
-  "_comment_coords": "lat/lng: 우리 동네를 위치로 찾을 때 쓰는 시청(구청) 대략 좌표. 시·도 단위 코드와 온라인은 좌표 없음."
+  "_comment_coords": "lat/lng: 우리 동네를 위치로 찾을 때 쓰는 시청(구청) 대략 좌표. 시·도 단위 코드와 온라인은 좌표 없음.",
+  "_comment_aggregate": "aggregate: 시·도 단위 코드(경기·전남 등). 원본이 7개 품목뿐이라 앱 선택지·비교에서 빼요. 예전에 고른 사용자는 replacedBy 지역으로 옮겨요. 수집은 계속해요."
 }

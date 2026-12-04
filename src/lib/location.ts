@@ -65,7 +65,7 @@ function distanceKm(a: { lat: number; lng: number }, b: { lat: number; lng: numb
 /** 좌표에서 가장 가까운 조사 지역 (자료가 없는 지역은 빼요) */
 export function nearestRegion(pos: { lat: number; lng: number }, exclude: Set<string>): string | null {
   let best: { code: string; km: number } | null = null;
-  for (const r of REGIONS as { code: string; lat?: number; lng?: number }[]) {
+  for (const r of REGIONS) {
     if (r.lat === undefined || r.lng === undefined || exclude.has(r.code)) continue;
     const km = distanceKm(pos, { lat: r.lat, lng: r.lng });
     if (!best || km < best.km) best = { code: r.code, km };
