@@ -83,6 +83,7 @@ npm run deploy      # ait deploy (콘솔 토큰 필요: npx ait token add)
 | `prefs.v1` | 관심 지역·품목군·가격 기준, 우리 동네(`home`)·비교 여부(`compareHome`) |
 | `favorites.v1` | 관심 상품 ID 목록 (최대 10개) |
 | `targets.v1` | 희망가 목록 `{itemId, price, region, createdAt, alerted}` (최대 10개) |
+| `tutorial.v1` | 사용 방법을 본 적 있는지 (처음 접속 때 한 번 자동으로 보여주고, 설정 > 사용 방법 다시 보기로 다시 열어요) |
 
 브라우저에서 확인: 개발자 도구 → Application → Local Storage. 값을 지우면 첫 화면부터 다시 시작해요.
 

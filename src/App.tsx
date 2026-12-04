@@ -8,6 +8,7 @@ import { isReached, resetRisen } from './lib/targets';
 import { useUserItems } from './lib/useUserItems';
 import { MIN_TRANSITION_MS, PageLoader, useNavigate } from './components/CartLoader';
 import { PrefsEditor } from './components/PrefsEditor';
+import { TUTORIAL_KEY, Tutorial } from './components/Tutorial';
 import { usePush } from './lib/usePush';
 import { useBack } from './lib/back';
 import { FAVORITE_LIMIT_MSG, useToast } from './components/UserItems';
@@ -38,6 +39,9 @@ export default function App() {
   const [detail, setDetail] = useState<ItemStat | null>(null);
   const navigate = useNavigate();
   const [editingPrefs, setEditingPrefs] = useState(false);
+  // 사용 방법: 처음 한 번 자동으로, 이후엔 설정·홈 유도 문구에서 열어요.
+  const [tutorialSeen, setTutorialSeen] = useState<boolean | undefined>(undefined);
+  const [tutorial, setTutorial] = useState<{ onlyTarget: boolean } | null>(null);
   const closePrefsEditor = useCallback(() => setEditingPrefs(false), []);
   // 첫 화면도 로딩 화면을 최소 0.5초 보여줘요.
   const [bootMinPassed, setBootMinPassed] = useState(false);
@@ -115,8 +119,31 @@ export default function App() {
         }
       })
       .catch(() => setPrefs(null));
+    appStorage.get(TUTORIAL_KEY).then((v) => setTutorialSeen(!!v)).catch(() => setTutorialSeen(false));
     preloadInterstitial();
   }, [fetchData]);
+
+  // 처음 접속: 관심 설정을 마치고 데이터가 준비되면 사용 방법을 보여줘요.
+  useEffect(() => {
+    if (tutorialSeen === false && prefs && load.state === 'ready') setTutorial({ onlyTarget: false });
+  }, [tutorialSeen, prefs, load.state]);
+
+  const saveTarget = (itemId: string, price: number, region: string) => {
+    const ok = user.setTarget(itemId, price, region);
+    if (ok) push.askOnFirstTarget().then((agreed) => agreed && show('희망가에 도달하면 토스 알림으로도 알려드릴게요'));
+    return ok;
+  };
+  const closeTutorial = (saved: boolean) => {
+    if (!tutorial?.onlyTarget) {
+      setTutorialSeen(true);
+      appStorage.set(TUTORIAL_KEY, '1');
+    }
+    setTutorial(null);
+    if (saved) show('희망가를 저장했어요. 그 가격이 되면 알려드릴게요');
+  };
+  const tutorialView = tutorial && data && prefs && (
+    <Tutorial data={data} prefs={prefs} onlyTarget={tutorial.onlyTarget} onSaveTarget={saveTarget} onClose={closeTutorial} />
+  );
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -154,11 +181,7 @@ export default function App() {
           favorite={user.isFavorite(detail.item.id)}
           onToggleFavorite={() => toggleFavorite(detail.item.id)}
           target={user.targetOf(detail.item.id)}
-          onSaveTarget={(price, region) => {
-            const ok = user.setTarget(detail.item.id, price, region);
-            if (ok) push.askOnFirstTarget().then((agreed) => agreed && show('희망가에 도달하면 토스 알림으로도 알려드릴게요'));
-            return ok;
-          }}
+          onSaveTarget={(price, region) => saveTarget(detail.item.id, price, region)}
           onRemoveTarget={() => user.removeTarget(detail.item.id)}
           onClose={() => navigate(() => setDetail(null))}
         />
@@ -184,6 +207,8 @@ export default function App() {
             targetHits={targetHits}
             onAckTargets={() => user.ackTargets(targetHits.map((h) => h.target.itemId))}
             onSwitchMode={(mode) => savePrefs({ ...prefs, mode })}
+            showTargetPromo={user.ready && user.targets.length === 0}
+            onTargetPromo={() => setTutorial({ onlyTarget: true })}
           />
         )}
         {tab === 'trend' && (
@@ -203,6 +228,7 @@ export default function App() {
             onRemoveTarget={user.removeTarget}
             push={push}
             onEditPrefs={() => setEditingPrefs(true)}
+            onShowTutorial={() => setTutorial({ onlyTarget: false })}
           />
         )}
       </main>
@@ -219,6 +245,7 @@ export default function App() {
           }}
         />
       )}
+      {tutorialView}
       {toast}
     </div>
     </HomeCompareContext.Provider>

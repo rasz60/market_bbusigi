@@ -5,6 +5,7 @@ import { DataNotice, SectionHead, scopeDescription, scopeLabel } from '../compon
 import { Icon } from '../components/Icon';
 import { PriceRow } from '../components/ItemRow';
 import { TargetAlertCard } from '../components/UserItems';
+import { TARGET_PROMO } from '../components/Tutorial';
 import { AD_CONFIG } from '../config/ads';
 import type { PriceTarget } from '../lib/targets';
 import { allStats, categoryChange, weekWindows, type ItemStat } from '../lib/compute';
@@ -12,7 +13,7 @@ import { categoryOf, nearbyRegions, regionName, scopeHasData } from '../lib/data
 import { arrow, koreanDate, pct, shortDate, trendClass } from '../lib/format';
 import type { PriceData, Prefs, ViewMode } from '../lib/types';
 
-export function Home({ data, prefs, onOpenItem, onGo, favoriteStats, targetHits, onAckTargets, onSwitchMode }: {
+export function Home({ data, prefs, onOpenItem, onGo, favoriteStats, targetHits, onAckTargets, onSwitchMode, showTargetPromo, onTargetPromo }: {
   data: PriceData;
   prefs: Prefs;
   onOpenItem: (s: ItemStat) => void;
@@ -21,6 +22,9 @@ export function Home({ data, prefs, onOpenItem, onGo, favoriteStats, targetHits,
   targetHits: { stat: ItemStat; target: PriceTarget; price: number | null }[];
   onAckTargets: () => void;
   onSwitchMode: (mode: ViewMode) => void;
+  /** 희망가를 하나도 안 정했으면 기능 사용 유도 문구를 보여줘요. */
+  showTargetPromo: boolean;
+  onTargetPromo: () => void;
 }) {
   // 관심 지역에 최근 조사 자료가 없으면 볼 수 있는 기준을 안내해요. (주변 지역이 없는 ‘온라인’은 전국 최저가로)
   const hasData = scopeHasData(data, prefs);
@@ -74,6 +78,17 @@ export function Home({ data, prefs, onOpenItem, onGo, favoriteStats, targetHits,
           </div>
         ))}
       </section>
+
+      {showTargetPromo && (
+        <button className="card promo-card" onClick={onTargetPromo}>
+          <span className="promo-icon"><Icon name="bell" size={20} /></span>
+          <span>
+            <b>{TARGET_PROMO}</b>
+            <small>원하는 가격까지 내려오면 알려드려요</small>
+          </span>
+          <Icon name="right" size={18} />
+        </button>
+      )}
 
       <AdBanner adGroupId={AD_CONFIG.banner.homeTop} label="홈 상단 배너" />
 

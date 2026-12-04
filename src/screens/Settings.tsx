@@ -8,7 +8,7 @@ import type { PriceTarget } from '../lib/targets';
 import { categoryOf, regionName } from '../lib/data';
 import type { PriceData, Prefs } from '../lib/types';
 
-export function Settings({ data, prefs, onChange, noData, favoriteStats, targetRows, onOpenItem, onRemoveFavorite, onRemoveTarget, push, onEditPrefs }: {
+export function Settings({ data, prefs, onChange, noData, favoriteStats, targetRows, onOpenItem, onRemoveFavorite, onRemoveTarget, push, onEditPrefs, onShowTutorial }: {
   data: PriceData;
   prefs: Prefs;
   onChange: (p: Prefs) => void;
@@ -20,6 +20,7 @@ export function Settings({ data, prefs, onChange, noData, favoriteStats, targetR
   onRemoveTarget: (id: string) => void;
   push: { available: boolean; enabled: boolean; setEnabled: (on: boolean) => Promise<boolean> };
   onEditPrefs: () => void;
+  onShowTutorial: () => void;
 }) {
   return (
     <div className="screen">
@@ -86,6 +87,7 @@ export function Settings({ data, prefs, onChange, noData, favoriteStats, targetR
 
       <section className="card about">
         <h2 className="card-title">{BRAND.appName} 정보</h2>
+        <button className="btn-line wide-row" onClick={onShowTutorial}>사용 방법 다시 보기</button>
         <p>데이터 출처: {data.source}</p>
         <p>데이터 갱신: {new Date(data.updatedAt).toLocaleString('ko-KR')}</p>
       </section>

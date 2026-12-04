@@ -6,6 +6,7 @@ import type { PriceTarget } from '../lib/targets';
 import type { PriceData } from '../lib/types';
 import { MAX_FAVORITES } from '../lib/useUserItems';
 import { Icon } from './Icon';
+import { TARGET_PROMO } from './Tutorial';
 
 const roundPrice = (n: number) => Math.max(10, Math.round(n / 10) * 10);
 
@@ -104,6 +105,7 @@ export function TargetEditor({ data, stat, target, defaultRegion, onSave, onRemo
   return (
     <section className="card target-card">
       <h2 className="card-title">희망가 알림</h2>
+      {!target && <p className="promo-line"><Icon name="bell" size={15} /> {TARGET_PROMO}</p>}
       <p className="section-sub">고른 지역의 {stat.item.unit} 기준 조사 가격이 희망가 이하가 되면 앱에서 알려드려요.</p>
       {options.length === 0 ? (
         <p className="hint-text">이 품목은 최근 조사 가격이 있는 지역이 없어서 희망가를 설정할 수 없어요.</p>
@@ -173,7 +175,7 @@ export function MyItemsCard({ favoriteStats, targetRows, onOpen, onRemoveFavorit
       </section>
       <section className="card">
         <h2 className="card-title">희망가 알림 <small className="count">{targetRows.length}/10</small></h2>
-        {targetRows.length === 0 && <p className="hint-text">품목 화면에서 희망가를 설정하면 도달했을 때 홈에서 알려드려요.</p>}
+        {targetRows.length === 0 && <p className="hint-text">{TARGET_PROMO} 품목 화면에서 설정할 수 있어요.</p>}
         {targetRows.map(({ stat, target, price, reached }) => (
           <div key={stat.item.id} className="my-row">
             <button className="my-main" onClick={() => onOpen(stat)}>
