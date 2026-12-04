@@ -4,8 +4,11 @@
  * - 앱인토스 콘솔에 등록하는 앱 ID는 apps-in-toss.config.ts의 appName이에요.
  */
 export const BRAND = {
-  appName: '장보기나우',
+  appName: '오르락',
+  /** 영어 이름 (시작 화면·접근성 라벨) */
+  englishName: 'OrLuck',
   logoUrl: `${import.meta.env.BASE_URL}logo.svg`,
   primaryColor: '#3182f6',
-  tagline: '공공데이터로 보는 이번 주 장바구니 물가',
+  /** 앱 소개 문구 */
+  tagline: '장보기, 운에 맡기지 말고 오르락',
 };

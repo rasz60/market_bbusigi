@@ -1,5 +1,5 @@
+import { BrandMark } from './BrandMark';
 import type { ReactNode } from 'react';
-import { BRAND } from '../config/brand';
 import { josa, koreanDate } from '../lib/format';
 import type { PriceData, Prefs } from '../lib/types';
 import { regionName } from '../lib/data';
@@ -32,8 +32,7 @@ export function AppHeader({ prefs, onRegionClick, onHomeClick, onSettingsClick }
   return (
     <header className="app-header">
       <div className="brand">
-        <img src={BRAND.logoUrl} alt="" width={26} height={26} />
-        <span>{BRAND.appName}</span>
+        <BrandMark />
       </div>
       <div className="header-actions">
         <button className="scope-chip" onClick={onRegionClick} aria-label={`관심 지역 기준: ${scopeLabel(prefs)}. 바꾸기`}>

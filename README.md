@@ -44,7 +44,7 @@ DATA_GO_KR_KEY=발급받은_인증키 npm run data:collect
 ## 앱인토스 빌드·배포
 
 ```bash
-npm run build:ait   # grocery-price.ait 생성
+npm run build:ait   # orluck.ait 생성
 npm run deploy      # ait deploy (콘솔 토큰 필요: npx ait token add)
 ```
 

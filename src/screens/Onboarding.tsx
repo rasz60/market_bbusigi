@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { showInAppBack, useBack } from '../lib/back';
 import { BRAND } from '../config/brand';
 import { Icon, type IconName } from '../components/Icon';
+import { BrandMark } from '../components/BrandMark';
 import { CategoryPicker, ModePicker, RegionPicker } from '../components/PrefsFields';
 import { HomeLocator } from '../components/HomeFields';
 import { CartGraphic, useNavigate } from '../components/CartLoader';
@@ -33,9 +34,10 @@ export function Onboarding({ onDone, noData = new Set() }: { onDone: (p: Prefs) 
       <div className="onboarding welcome">
         <div className="welcome-body">
           <div className="welcome-brand">
-            <img src={BRAND.logoUrl} alt="" width={44} height={44} />
-            <span>{BRAND.appName}</span>
+            <BrandMark size="lg" />
+            <span className="welcome-en">{BRAND.englishName}</span>
           </div>
+          <p className="welcome-tagline">{BRAND.tagline}</p>
           <p className="welcome-copy">이번 주 장보기 물가,<br />지금 바로 확인해 보세요!</p>
           <div className="welcome-art"><CartGraphic size={136} tone="plain" loop={false} startDelay={0.25} /></div>
           <div className="feature-row">
