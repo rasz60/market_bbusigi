@@ -30,23 +30,6 @@ export interface LineSeries {
   name: string;
   color: string;
   values: (number | null)[];
-  /** 선 끝 동그라미 안에 넣을 아이콘(이모지). 있으면 끝 표시가 커져요. */
-  icon?: string;
-}
-
-const ICON_R = 11;
-
-/** 끝 아이콘이 서로 겹치지 않게 세로 위치를 비켜요. */
-function spreadLabels(ys: number[], gap: number, top: number, bottom: number) {
-  const order = ys.map((y, i) => ({ y, i })).sort((a, b) => a.y - b.y);
-  for (let k = 1; k < order.length; k++) order[k].y = Math.max(order[k].y, order[k - 1].y + gap);
-  const overflow = order.length ? order[order.length - 1].y - bottom : 0;
-  if (overflow > 0) for (const o of order) o.y -= overflow;
-  for (let k = order.length - 2; k >= 0; k--) order[k].y = Math.min(order[k].y, order[k + 1].y - gap);
-  if (order.length && order[0].y < top) { const d = top - order[0].y; for (const o of order) o.y += d; }
-  const out = [...ys];
-  for (const o of order) out[o.i] = o.y;
-  return out;
 }
 
 /** 간단한 다중 선 그래프 (외부 라이브러리 없이 SVG로 그려요) */
@@ -60,8 +43,7 @@ export function LineChart({ series, dates, height = 180, format = (v: number) =>
 }) {
   const W = 340;
   const H = height;
-  const withIcons = series.some((s) => s.icon);
-  const padL = 40, padR = withIcons ? ICON_R + 6 : 10, padT = withIcons ? ICON_R + 2 : 10, padB = 24;
+  const padL = 40, padR = 10, padT = 10, padB = 24;
   const all = series.flatMap((s) => s.values).filter((v): v is number => v !== null);
   if (!all.length || dates.length < 2) return <div className="empty">표시할 데이터가 없어요</div>;
   let min = Math.min(...all, ...(baseline !== undefined ? [baseline] : []));
@@ -93,37 +75,19 @@ export function LineChart({ series, dates, height = 180, format = (v: number) =>
       {xLabels.map(({ d, i }) => (
         <text key={d} x={x(i)} y={H - 6} textAnchor="middle" className="axis">{shortDate(d)}</text>
       ))}
-      {(() => {
-        const lines = series.map((s) => {
-          const pts = s.values.map((v, i) => (v === null ? null : [x(i), y(v)])).filter(Boolean) as number[][];
-          return { s, pts, last: pts[pts.length - 1] };
-        });
-        const iconYs = spreadLabels(lines.map((l) => l.last?.[1] ?? 0), ICON_R * 2 + 2, ICON_R + 1, H - padB - ICON_R);
+      {series.map((s) => {
+        const pts = s.values.map((v, i) => (v === null ? null : [x(i), y(v)])).filter(Boolean) as number[][];
+        const last = pts[pts.length - 1];
         return (
-          <>
-            {lines.map(({ s, pts }) => (
-              <path
-                key={s.name}
-                d={pts.map((p, k) => `${k ? 'L' : 'M'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ')}
-                fill="none" stroke={s.color} strokeWidth={2.2} strokeLinejoin="round" strokeLinecap="round"
-              />
-            ))}
-            {lines.map(({ s, last }, i) => {
-              if (!last) return null;
-              if (!s.icon) return <circle key={s.name} cx={last[0]} cy={last[1]} r={3.5} fill="#fff" stroke={s.color} strokeWidth={2} />;
-              const cy = iconYs[i];
-              return (
-                <g key={s.name} className="end-icon">
-                  {Math.abs(cy - last[1]) > 2 && <line x1={last[0]} y1={last[1]} x2={last[0]} y2={cy} stroke={s.color} strokeWidth={1.5} />}
-                  <circle cx={last[0]} cy={last[1]} r={2.5} fill={s.color} />
-                  <circle cx={last[0]} cy={cy} r={ICON_R} fill="#fff" stroke={s.color} strokeWidth={2.2} />
-                  <text x={last[0]} y={cy + 4.2} textAnchor="middle" fontSize="12">{s.icon}</text>
-                </g>
-              );
-            })}
-          </>
+          <g key={s.name}>
+            <path
+              d={pts.map((p, k) => `${k ? 'L' : 'M'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ')}
+              fill="none" stroke={s.color} strokeWidth={2.2} strokeLinejoin="round" strokeLinecap="round"
+            />
+            {last && <circle cx={last[0]} cy={last[1]} r={3.5} fill="#fff" stroke={s.color} strokeWidth={2} />}
+          </g>
         );
-      })()}
+      })}
     </svg>
   );
 }
