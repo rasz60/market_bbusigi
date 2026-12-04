@@ -51,7 +51,7 @@ export function PageLoader({ leaving = false }: { leaving?: boolean }) {
   return (
     <div className={`page-loader ${leaving ? 'leaving' : ''}`} role="status" aria-live="polite" aria-label="불러오는 중">
       <CartLoader />
-      <p>{BRAND.appName}</p>
+      <p>{BRAND.tagline}</p>
     </div>
   );
 }
