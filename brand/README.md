@@ -2,7 +2,8 @@
 
 | 파일 | 용도 |
 |---|---|
-| `app-icon-1024.png` / `app-icon.svg` | 앱인토스 콘솔 등록용 앱 아이콘 (정사각, 모서리 없음) |
+| `app-icon-600.png` | **콘솔 등록용 앱 로고** (600×600 PNG, 배경색 있음, 모서리 없음) |
+| `app-icon-1024.png` / `app-icon.svg` | 같은 아이콘 큰 크기·원본 |
 | `logo-symbol-1024.png` / `logo-symbol.svg` | 심볼만, 투명 배경 |
 | `wordmark-en.svg` | 가로형 로고 OrLuck (앱 좌측 상단) |
 | `wordmark-ko.svg` | 가로형 로고 오르락 (시작 화면) |
