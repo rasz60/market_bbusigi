@@ -20,6 +20,8 @@ export const AD_CONFIG = {
     itemDetail: 'ait.v2.live.bcac9135bd374716',
   },
   interstitial: {
+    /** 전면 광고 사용 여부. false면 불러오지도 띄우지도 않아요. 다시 켜려면 true로 바꾸고 다시 빌드·검수 */
+    enabled: false,
     adGroupId: 'ait.v2.live.279c82b217ec4120',
     /** 품목 상세를 N번 열 때마다 1번 노출 */
     everyNthItemOpen: 5,

@@ -113,14 +113,14 @@ export async function attachBanner(
 
 /* ---------------- 전면 광고 ---------------- */
 
-const { adGroupId, everyNthItemOpen, minIntervalMs } = AD_CONFIG.interstitial;
+const { enabled, adGroupId, everyNthItemOpen, minIntervalMs } = AD_CONFIG.interstitial;
 let loaded = false;
 let loading = false;
 let openCount = 0;
 let lastShownAt = 0;
 
 export function preloadInterstitial() {
-  if (loaded || loading || !supported(loadFullScreenAd, MIN_VERSION.fullScreen)) return;
+  if (!enabled || loaded || loading || !supported(loadFullScreenAd, MIN_VERSION.fullScreen)) return;
   loading = true;
   try {
     loadFullScreenAd({
@@ -153,6 +153,7 @@ export function maybeShowInterstitialOnItemOpen() {
 }
 
 function showIfDue() {
+  if (!enabled) return;
   openCount++;
   const now = Date.now();
   if (openCount % everyNthItemOpen !== 0 || now - lastShownAt < minIntervalMs) {
