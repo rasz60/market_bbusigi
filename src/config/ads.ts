@@ -22,9 +22,9 @@ export const AD_CONFIG = {
   interstitial: {
     adGroupId: 'ait.v2.live.279c82b217ec4120',
     /** 품목 상세를 N번 열 때마다 1번 노출 */
-    everyNthItemOpen: 3,
+    everyNthItemOpen: 5,
     /** 전면 광고 사이 최소 간격 */
-    minIntervalMs: 90_000,
+    minIntervalMs: 180_000,
   },
   /** 목록형 화면에서 몇 개 항목마다 배너를 끼울지 */
   listBannerAfter: 6,
